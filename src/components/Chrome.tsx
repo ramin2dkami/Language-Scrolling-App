@@ -5,14 +5,14 @@ import { useStore } from '../state/store';
 
 export type Tab = 'feed' | 'saved' | 'profile';
 
-export function Header({ onOpenPrefs }: { onOpenPrefs: () => void }) {
+export function Header({ onOpenSettings, hidePill }: { onOpenSettings: () => void; hidePill?: boolean }) {
   const { variety, level } = useStore();
   return (
     <View style={s.header}>
       <Text style={s.title}>Language Scroll</Text>
-      <Pressable accessibilityRole="button" accessibilityLabel="Change variety and level" onPress={onOpenPrefs} style={s.pill}>
+      {!hidePill && <Pressable accessibilityRole="button" accessibilityLabel="Open settings" onPress={onOpenSettings} style={s.pill}>
         <Text style={s.pillText}>{variety === 'mexico' ? 'Mexico' : 'Spain'} · {level} ⌄</Text>
-      </Pressable>
+      </Pressable>}
     </View>
   );
 }
@@ -33,7 +33,7 @@ export function TabBar({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void
 }
 
 const s = StyleSheet.create({
-  header: { backgroundColor: colors.blue, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 26, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  header: { backgroundColor: colors.blue, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { fontFamily: font.black, color: '#fff', fontSize: 26 },
   pill: { borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.8)', borderRadius: 999, paddingVertical: 6, paddingHorizontal: 12 },
   pillText: { color: '#fff', fontFamily: font.bold, fontSize: 14 },

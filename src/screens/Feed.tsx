@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { colors, font } from '../theme';
-import { Post } from '../types';
+import { Post, Topic, TOPICS } from '../types';
 import { PostCard } from '../components/posts';
 import { PillButton, Txt } from '../components/ui';
 import { buildFeedPage } from '../feed/buildFeed';
@@ -14,6 +14,7 @@ export function Feed({ onGuestGate }: { onGuestGate: () => void }) {
   const page = useRef(0);
   const loading = useRef(false);
   const [dismissed, setDismissed] = useState(false);
+  const [focus, setFocus] = useState<Topic | null>(null);
   const attemptsRef = useRef(store.attempts);
   attemptsRef.current = store.attempts;
 
@@ -23,13 +24,13 @@ export function Feed({ onGuestGate }: { onGuestGate: () => void }) {
       loading.current = true;
       if (reset) page.current = 0;
       const next = await buildFeedPage(
-        { level: store.level, topics: store.topics, variety: store.variety, weak: weakConcepts(attemptsRef.current) },
+        { level: store.level, topics: store.topics, variety: store.variety, weak: weakConcepts(attemptsRef.current), only: focus ?? undefined },
         page.current++,
       );
       setPosts((p) => (reset ? next : [...p, ...next]));
       loading.current = false;
     },
-    [store.level, store.topics, store.variety],
+    [store.level, store.topics, store.variety, focus],
   );
 
   // Rebuild the feed when preferences change.
@@ -42,12 +43,13 @@ export function Feed({ onGuestGate }: { onGuestGate: () => void }) {
     <FlatList
       data={posts}
       keyExtractor={(p) => p.id}
+      key={focus ?? 'all'}
       renderItem={({ item }) => <PostCard post={item} onGuestGate={onGuestGate} />}
-      contentContainerStyle={s.list}
       onEndReached={() => load(false)}
       onEndReachedThreshold={1.5}
       ListHeaderComponent={
         <View>
+          <Stories focus={focus} onPick={setFocus} />
           {nudge && !dismissed && (
             <View style={s.nudge}>
               <Txt style={{ fontFamily: font.black, fontSize: 18 }}>🚀 Ready for {nudge.next}?</Txt>
@@ -59,7 +61,7 @@ export function Feed({ onGuestGate }: { onGuestGate: () => void }) {
             </View>
           )}
           {avg !== null && !nudge && (
-            <Txt style={{ color: colors.muted, marginBottom: 10, paddingHorizontal: 4 }}>Comprehension at {store.level}: {avg}% · keep scrolling</Txt>
+            <Txt style={{ color: colors.muted, margin: 12, marginBottom: 6 }}>Comprehension at {store.level}: {avg}% · keep scrolling</Txt>
           )}
         </View>
       }
@@ -68,7 +70,37 @@ export function Feed({ onGuestGate }: { onGuestGate: () => void }) {
   );
 }
 
+const STORIES: { id: Topic | null; label: string; emoji: string; ring: string }[] = [
+  { id: null, label: 'For you', emoji: '✨', ring: '#0B3FD9' },
+  { id: 'basics', label: 'Basics', emoji: '📘', ring: '#9CC7FF' },
+  ...TOPICS.map((t, i) => ({ id: t.id as Topic, label: t.label.replace('Everyday life', 'Everyday'), emoji: t.emoji, ring: ['#F8786B', '#FFD45C', '#7FD6B2', '#CBB8FF'][i] })),
+];
+
+/** Instagram-style stories row: tap a circle to focus the feed on one topic. */
+function Stories({ focus, onPick }: { focus: Topic | null; onPick: (t: Topic | null) => void }) {
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.stories} style={s.storiesWrap}>
+      {STORIES.map((st) => {
+        const active = focus === st.id;
+        return (
+          <Pressable key={st.label} onPress={() => onPick(st.id)} accessibilityRole="button" accessibilityState={{ selected: active }} accessibilityLabel={`${st.label} stories`} style={s.story}>
+            <View style={[s.storyRing, { borderColor: st.ring, opacity: active ? 1 : 0.85 }, active && { borderWidth: 4 }]}>
+              <View style={s.storyInner}><Text style={{ fontSize: 28 }}>{st.emoji}</Text></View>
+            </View>
+            <Txt style={[s.storyLabel, active && { fontFamily: font.black, color: colors.blue }]}>{st.label}</Txt>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
+  );
+}
+
 const s = StyleSheet.create({
-  list: { padding: 14, paddingBottom: 30 },
-  nudge: { backgroundColor: colors.greenSoft, borderRadius: 20, padding: 14, marginBottom: 14 },
+  storiesWrap: { borderBottomWidth: 1, borderBottomColor: '#EEF0F6', flexGrow: 0 },
+  stories: { paddingHorizontal: 12, paddingVertical: 12, gap: 14 },
+  story: { alignItems: 'center', width: 70 },
+  storyRing: { width: 66, height: 66, borderRadius: 33, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
+  storyInner: { width: 54, height: 54, borderRadius: 27, backgroundColor: colors.blueSoft, alignItems: 'center', justifyContent: 'center' },
+  storyLabel: { fontSize: 12, marginTop: 4, fontFamily: font.bold },
+  nudge: { margin: 12, backgroundColor: colors.greenSoft, borderRadius: 20, padding: 14, marginBottom: 14 },
 });

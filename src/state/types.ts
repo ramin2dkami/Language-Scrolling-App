@@ -16,6 +16,9 @@ export interface SavedPhrase extends Phrase {
 
 export interface AppState {
   user: { email: string; name: string } | null;
+  /** Passed the welcome screen (signed up or chose guest). */
+  welcomed: boolean;
+  /** Finished the post-signup onboarding (variety, level, topics). */
   onboarded: boolean;
   variety: Variety;
   level: Level;
@@ -30,6 +33,7 @@ export interface AppState {
 
 export const DEFAULT_STATE: AppState = {
   user: null,
+  welcomed: false,
   onboarded: false,
   variety: 'mexico',
   level: 'A1',

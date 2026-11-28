@@ -6,7 +6,9 @@ import { useStore } from '../state/store';
 import { shuffle } from '../lib/util';
 import { speak } from '../lib/speech';
 import { Level, LessonPost, MatchPost, OrderPost, Phrase, Post } from '../types';
-import { AudioBar, BookmarkButton, Card, Option, OptionState, PillButton, SceneView, Txt } from './ui';
+import { AudioBar, BookmarkButton, Option, OptionState, PillButton, SceneView, Txt } from './ui';
+
+const Media = (p: React.ComponentProps<typeof SceneView>) => <SceneView {...p} bleed />;
 
 type Quiz = Extract<Post, { question: string }>;
 
@@ -101,22 +103,36 @@ function QuizBlock({ post, onGuestGate, hidden, onAnswered }: { post: Quiz; onGu
   );
 }
 
-function AudioWithSave({ post, text }: { post: Quiz; text: string }) {
-  const { variety, isSaved, toggleSavePhrase } = useStore();
+function LikeButton({ post }: { post: Post }) {
+  const { likes, toggleLike } = useStore();
+  const liked = likes.includes(baseId(post.id));
   return (
-    <AudioBar
-      text={text}
-      variety={variety}
-      right={post.phrase ? <BookmarkButton saved={isSaved(post.phrase.es)} onPress={() => toggleSavePhrase(post.phrase!, baseId(post.id))} /> : null}
-    />
+    <Pressable onPress={() => toggleLike(baseId(post.id))} accessibilityRole="button" accessibilityLabel={liked ? 'Unlike' : 'Like'} hitSlop={8}>
+      <Text style={{ fontSize: 28, color: liked ? colors.red : colors.text }}>{liked ? '♥' : '♡'}</Text>
+    </Pressable>
+  );
+}
+
+/** Instagram-style action row under the media: like, listen (+waveform), save. */
+function ActionRow({ post, audio }: { post: Post; audio?: string }) {
+  const { variety, isSaved, toggleSavePhrase } = useStore();
+  const phrase = 'phrase' in post ? post.phrase : undefined;
+  const save = phrase ? <BookmarkButton saved={isSaved(phrase.es)} onPress={() => toggleSavePhrase(phrase, baseId(post.id))} /> : null;
+  if (audio) return <AudioBar text={audio} variety={variety} left={<LikeButton post={post} />} right={save} />;
+  return (
+    <View style={s.actions}>
+      <LikeButton post={post} />
+      <View style={{ flex: 1 }} />
+      {save}
+    </View>
   );
 }
 
 function Conversation({ post, onGuestGate }: { post: Extract<Post, { type: 'conversation' | 'review' }>; onGuestGate: () => void }) {
   return (
     <>
-      <SceneView scene={post.scene} />
-      <AudioWithSave post={post} text={post.audio} />
+      <Media scene={post.scene} />
+      <ActionRow post={post} audio={post.audio} />
       <QuizBlock post={post} onGuestGate={onGuestGate} />
     </>
   );
@@ -128,12 +144,12 @@ function Meme({ post, onGuestGate }: { post: Extract<Post, { type: 'meme' }>; on
     <>
       {post.panels.map((p, i) => (
         <View key={i} style={{ marginBottom: 8 }}>
-          <SceneView scene={p.scene} height={150}>
+          <Media scene={p.scene} height={150}>
             <View style={s.caption}><Text style={s.captionText}>{p.caption}</Text></View>
-          </SceneView>
+          </Media>
         </View>
       ))}
-      <AudioWithSave post={post} text={post.audio} />
+      <ActionRow post={post} audio={post.audio} />
       {open ? (
         <QuizBlock post={post} onGuestGate={onGuestGate} />
       ) : (
@@ -146,7 +162,8 @@ function Meme({ post, onGuestGate }: { post: Extract<Post, { type: 'meme' }>; on
 function Cloze({ post, onGuestGate }: { post: Extract<Post, { type: 'cloze' }>; onGuestGate: () => void }) {
   return (
     <>
-      <SceneView scene={post.scene} height={120} />
+      <Media scene={post.scene} height={120} />
+      <ActionRow post={post} />
       <Txt style={s.cloze}>{post.sentence}</Txt>
       <QuizBlock post={post} onGuestGate={onGuestGate} />
     </>
@@ -163,16 +180,17 @@ function Video({ post, onGuestGate }: { post: Extract<Post, { type: 'video' }>; 
         // iframe is web-only; native opens the original in the YouTube app/browser.
         React.createElement('iframe', {
           src: `https://www.youtube.com/embed/${videoId}`,
-          style: { width: '100%', height: 320, border: 0, borderRadius: 18 },
+          style: { width: 'calc(100% + 28px)', marginLeft: -14, height: 320, border: 0 },
           allow: 'accelerometer; autoplay; encrypted-media; picture-in-picture',
           allowFullScreen: true,
           title: post.source.title,
         })
       ) : (
-        <SceneView scene={post.scene} height={170}>
+        <Media scene={post.scene} height={170}>
           <View style={s.caption}><Text style={s.captionText}>▶ {post.source.title}</Text></View>
-        </SceneView>
+        </Media>
       )}
+      <ActionRow post={post} />
       <View style={s.credit}>
         <Txt style={{ color: colors.muted, flex: 1, fontSize: 14 }}>
           {post.sample ? 'Sample slot · ' : ''}Video by {post.source.creator} on YouTube
@@ -201,7 +219,8 @@ function Lesson({ post }: { post: LessonPost }) {
   const { variety, isSaved, toggleSavePhrase } = useStore();
   return (
     <>
-      <SceneView scene={post.scene} height={140} />
+      <Media scene={post.scene} height={140} />
+      <ActionRow post={post} />
       <Txt style={s.title}>{post.title}</Txt>
       <Txt style={{ color: colors.muted, marginBottom: 6 }}>{post.intro}</Txt>
       {post.items.map((it) => (
@@ -242,6 +261,8 @@ function Match({ post, onGuestGate }: { post: MatchPost; onGuestGate: () => void
   const finished = matched.length === post.pairs.length;
   return (
     <>
+      <Media scene={{ bg: '#FFC9A3', chars: ['🧩', '🎮'] }} height={100} />
+      <ActionRow post={post} />
       <Txt style={s.title}>🧩 {post.title}</Txt>
       <Txt style={{ color: colors.muted, marginBottom: 6 }}>Tap a Spanish phrase, then its meaning.</Txt>
       <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -280,7 +301,8 @@ function Order({ post, onGuestGate }: { post: OrderPost; onGuestGate: () => void
   };
   return (
     <>
-      <SceneView scene={post.scene} height={100} />
+      <Media scene={post.scene} height={100} />
+      <ActionRow post={post} />
       <Txt style={s.title}>🧱 Build it in Spanish</Txt>
       <Txt style={{ fontFamily: font.bold, fontSize: 18 }}>“{post.prompt}”</Txt>
       <View style={s.slot}>
@@ -311,13 +333,21 @@ function Order({ post, onGuestGate }: { post: OrderPost; onGuestGate: () => void
 }
 
 const TYPE_LABEL: Record<Post['type'], string> = {
-  conversation: '🎧 Conversation', meme: '😂 Meme', cloze: '✍️ Fill in the blank', video: '🎬 From the wild',
-  lesson: '📘 Lesson', match: '🎮 Game', order: '🧩 Puzzle', review: '🔁 Smart review',
+  conversation: 'Conversation', meme: 'Meme', cloze: 'Fill in the blank', video: 'From the wild',
+  lesson: 'Lesson', match: 'Game', order: 'Puzzle', review: 'Smart review',
+};
+const HANDLE: Record<Post['type'], { name: string; emoji: string; ring: string }> = {
+  conversation: { name: 'dialogos', emoji: '🎧', ring: '#F8786B' },
+  meme: { name: 'memes.es', emoji: '😂', ring: '#FFD45C' },
+  cloze: { name: 'practica', emoji: '✍️', ring: '#7FD6B2' },
+  video: { name: 'en.la.calle', emoji: '🎬', ring: '#CBB8FF' },
+  lesson: { name: 'lo.basico', emoji: '📘', ring: '#9CC7FF' },
+  match: { name: 'juegos', emoji: '🎮', ring: '#FFC9A3' },
+  order: { name: 'rompecabezas', emoji: '🧩', ring: '#7FD6B2' },
+  review: { name: 'tu.repaso', emoji: '🔁', ring: '#F8786B' },
 };
 
 export function PostCard({ post, onGuestGate }: PostProps) {
-  const { likes, toggleLike } = useStore();
-  const liked = likes.includes(baseId(post.id));
   let body: React.ReactNode;
   switch (post.type) {
     case 'conversation':
@@ -329,23 +359,30 @@ export function PostCard({ post, onGuestGate }: PostProps) {
     case 'match': body = <Match post={post} onGuestGate={onGuestGate} />; break;
     case 'order': body = <Order post={post} onGuestGate={onGuestGate} />; break;
   }
+  const h = HANDLE[post.type];
+  const name = post.type === 'video' ? post.source.creator.toLowerCase().replace(/\s+/g, '.') : h.name;
   return (
-    <Card>
-      <View style={s.metaRow}>
-        <Txt style={s.meta}>{TYPE_LABEL[post.type]}</Txt>
-        <Txt style={s.meta}>{post.level}</Txt>
+    <View style={s.post}>
+      <View style={s.postHead}>
+        <View style={[s.ring, { borderColor: h.ring }]}><Text style={{ fontSize: 18 }}>{h.emoji}</Text></View>
+        <View style={{ flex: 1 }}>
+          <Txt style={s.handle}>{name}</Txt>
+          <Txt style={s.sub}>{TYPE_LABEL[post.type]} · {post.level}</Txt>
+        </View>
       </View>
-      {body}
-      <View style={s.footer}>
-        <Pressable onPress={() => toggleLike(baseId(post.id))} accessibilityRole="button" accessibilityLabel={liked ? 'Unlike' : 'Like'} hitSlop={8}>
-          <Txt style={{ fontSize: 18, fontFamily: font.bold, color: liked ? colors.red : colors.muted }}>{liked ? '♥ Liked' : '♡ Like'}</Txt>
-        </Pressable>
-      </View>
-    </Card>
+      <View style={s.postBody}>{body}</View>
+    </View>
   );
 }
 
 const s = StyleSheet.create({
+  post: { backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#EEF0F6', paddingBottom: 18 },
+  postHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 10 },
+  ring: { width: 38, height: 38, borderRadius: 19, borderWidth: 2.5, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
+  handle: { fontFamily: font.black, fontSize: 15, lineHeight: 18 },
+  sub: { fontFamily: font.regular, fontSize: 13, color: colors.muted, lineHeight: 16 },
+  postBody: { paddingHorizontal: 14 },
+  actions: { flexDirection: 'row', alignItems: 'center', marginTop: 8, gap: 12 },
   metaRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8, paddingHorizontal: 4 },
   meta: { fontFamily: font.bold, fontSize: 13, color: colors.muted },
   question: { fontFamily: font.black, fontSize: 22, marginTop: 12, lineHeight: 28 },

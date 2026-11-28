@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,10 +11,11 @@ import { Saved } from './src/screens/Saved';
 import { Practice } from './src/screens/Practice';
 import { Profile } from './src/screens/Profile';
 import { Auth } from './src/screens/Auth';
+import { Settings } from './src/screens/Settings';
 import { SavedPhrase } from './src/state/types';
 import { colors } from './src/theme';
 
-type Overlay = null | 'prefs' | 'auth' | { practice: SavedPhrase };
+type Overlay = null | 'settings' | 'auth' | { practice: SavedPhrase };
 
 function Shell() {
   const store = useStore();
@@ -22,24 +23,32 @@ function Shell() {
   const [tab, setTab] = useState<Tab>('feed');
   const [overlay, setOverlay] = useState<Overlay>(null);
 
+  // Signing up from the guest gate: close the sign-up overlay; onboarding shows next.
+  useEffect(() => { if (overlay === 'auth' && store.user) setOverlay(null); }, [overlay, store.user]);
+
   if (!store.ready) return <View style={s.center}><ActivityIndicator color={colors.blue} /></View>;
 
-  const first = !store.onboarded;
+  // 1) Welcome / sign up  2) onboarding right after a new account  3) the app
+  const welcome = !store.welcomed;
+  const onboarding = !welcome && !!store.user && !store.onboarded;
   const gate = () => setOverlay('auth');
+
   let body: React.ReactNode;
-  if (first) body = <Preferences first onDone={() => setTab('feed')} />;
-  else if (overlay === 'prefs') body = <Preferences onDone={() => setOverlay(null)} />;
-  else if (overlay === 'auth') body = <Auth onDone={() => setOverlay(null)} onSkip={() => setOverlay(null)} />;
+  if (welcome) body = <Auth full onSkip={store.continueAsGuest} />;
+  else if (onboarding) body = <Preferences first onDone={() => { setTab('feed'); setOverlay(null); }} />;
+  else if (overlay === 'settings') body = <Settings onDone={() => setOverlay(null)} />;
+  else if (overlay === 'auth') body = <Auth onSkip={() => setOverlay(null)} />;
   else if (overlay && 'practice' in overlay) body = <Practice phrase={overlay.practice} onBack={() => setOverlay(null)} onGuestGate={gate} />;
   else if (tab === 'feed') body = <Feed onGuestGate={gate} />;
   else if (tab === 'saved') body = <Saved onPractice={(p) => setOverlay({ practice: p })} />;
-  else body = <Profile onAuth={gate} onPrefs={() => setOverlay('prefs')} />;
+  else body = <Profile onAuth={gate} onSettings={() => setOverlay('settings')} />;
 
+  const chrome = !welcome && !onboarding;
   return (
     <View style={[s.screen, { paddingTop: insets.top }]}>
-      <Header onOpenPrefs={() => setOverlay('prefs')} />
+      <Header onOpenSettings={() => setOverlay('settings')} hidePill={!chrome} />
       <View style={s.sheet}>{body}</View>
-      <TabBar tab={tab} onChange={(t) => { setOverlay(null); setTab(t); }} />
+      {chrome && <TabBar tab={tab} onChange={(t) => { setOverlay(null); setTab(t); }} />}
       <View style={{ height: insets.bottom, backgroundColor: '#fff' }} />
     </View>
   );
@@ -63,6 +72,6 @@ const s = StyleSheet.create({
   page: { flex: 1, backgroundColor: Platform.OS === 'web' ? colors.page : colors.blue, alignItems: 'center' },
   phone: { flex: 1, width: '100%', maxWidth: 480, backgroundColor: colors.blue, overflow: 'hidden' },
   screen: { flex: 1, backgroundColor: colors.blue },
-  sheet: { flex: 1, backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, marginTop: -16, overflow: 'hidden' },
+  sheet: { flex: 1, backgroundColor: '#fff', overflow: 'hidden' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
 });

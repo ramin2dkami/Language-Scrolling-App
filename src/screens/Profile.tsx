@@ -8,7 +8,7 @@ import { vocabById } from '../content/vocab';
 import { LEVELS } from '../types';
 import { GUEST_FREE_ANSWERS } from '../state/types';
 
-export function Profile({ onAuth, onPrefs }: { onAuth: () => void; onPrefs: () => void }) {
+export function Profile({ onAuth, onSettings }: { onAuth: () => void; onSettings: () => void }) {
   const s = useStore();
   const mine = currentAttempts(s.attempts, s.levelChangedAt);
   const avg = averageScore(mine);
@@ -46,7 +46,7 @@ export function Profile({ onAuth, onPrefs }: { onAuth: () => void; onPrefs: () =
           {nudge ? `🚀 You're ready for ${nudge.next}!` : `Aim for 85%+ over 10 answers to be nudged to ${LEVELS[LEVELS.indexOf(s.level) + 1] ?? 'the top'}.`}
         </Txt>
         {nudge && <PillButton filled label={`Move up to ${nudge.next}`} onPress={() => s.setLevel(nudge.next)} style={{ marginTop: 10 }} />}
-        <PillButton label="Change variety, level & topics" onPress={onPrefs} style={{ marginTop: 10 }} textStyle={{ fontSize: 16 }} />
+        <PillButton label="⚙ Settings" onPress={onSettings} style={{ marginTop: 10 }} textStyle={{ fontSize: 16 }} />
       </Card>
       <Card>
         <Txt style={st.h2}>Smart quiz focus</Txt>

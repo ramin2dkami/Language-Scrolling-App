@@ -48,11 +48,11 @@ export function Option({ label, onPress, state = 'idle', disabled }: { label: st
   );
 }
 
-export function SceneView({ scene, height = 190, children }: { scene: Scene; height?: number; children?: React.ReactNode }) {
+export function SceneView({ scene, height = 190, children, bleed }: { scene: Scene; height?: number; children?: React.ReactNode; bleed?: boolean }) {
   const n = scene.chars.length;
   const size = n >= 4 ? 44 : n === 3 ? 56 : 78;
   return (
-    <View style={[s.scene, { backgroundColor: scene.bg, height }]}>
+    <View style={[s.scene, { backgroundColor: scene.bg, height }, bleed && { borderRadius: 0, marginHorizontal: -14 }]}>
       <View style={s.sceneBlobA} />
       <View style={s.sceneBlobB} />
       {scene.prop ? <Text style={s.prop}>{scene.prop}</Text> : null}
@@ -73,7 +73,7 @@ export function SceneView({ scene, height = 190, children }: { scene: Scene; hei
 
 const BARS = [8, 16, 10, 22, 14, 26, 12, 18, 8, 20, 10, 14];
 
-export function AudioBar({ text, variety, right }: { text: string; variety: Variety; right?: React.ReactNode }) {
+export function AudioBar({ text, variety, left, right }: { text: string; variety: Variety; left?: React.ReactNode; right?: React.ReactNode }) {
   const [playing, setPlaying] = useState(false);
   const mounted = useRef(true);
   useEffect(() => () => { mounted.current = false; }, []);
@@ -88,6 +88,7 @@ export function AudioBar({ text, variety, right }: { text: string; variety: Vari
   };
   return (
     <View style={s.audioRow}>
+      {left}
       <Pressable accessibilityRole="button" accessibilityLabel={playing ? 'Stop audio' : 'Play audio'} onPress={toggle} style={s.play}>
         <Text style={{ color: colors.blue, fontSize: 18 }}>{playing ? '■' : '▶'}</Text>
       </Pressable>
@@ -127,7 +128,7 @@ const s = StyleSheet.create({
   chars: { flexDirection: 'row', alignItems: 'flex-end', gap: 14, paddingBottom: 10 },
   bubble: { position: 'absolute', maxWidth: '58%', backgroundColor: '#fff', borderRadius: 18, paddingVertical: 7, paddingHorizontal: 12, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 2 } },
   bubbleText: { fontFamily: font.bold, fontSize: 15, color: colors.text, textAlign: 'center' },
-  audioRow: { flexDirection: 'row', alignItems: 'center', marginTop: 10, gap: 10 },
+  audioRow: { flexDirection: 'row', alignItems: 'center', marginTop: 8, gap: 12 },
   play: { width: 46, height: 34, borderRadius: 17, backgroundColor: colors.blueSoft, alignItems: 'center', justifyContent: 'center' },
   wave: { flexDirection: 'row', alignItems: 'center', gap: 3, height: 30 },
   card: { backgroundColor: colors.card, borderRadius: radius.card, padding: 12, marginBottom: 16, shadowColor: '#1a2a6c', shadowOpacity: 0.07, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },

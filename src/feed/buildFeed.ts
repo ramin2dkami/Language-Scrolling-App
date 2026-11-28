@@ -8,6 +8,8 @@ export interface FeedOptions {
   topics: Topic[];
   variety: Variety;
   weak: string[];
+  /** Show only this topic (a tapped "story"). */
+  only?: Topic;
 }
 
 /**
@@ -27,6 +29,7 @@ function eligible(p: Post, o: FeedOptions) {
   const li = LEVELS.indexOf(p.level);
   const mine = LEVELS.indexOf(o.level);
   if (li > mine || li < mine - 1) return false; // current level + one below for review
+  if (o.only) return p.topic === o.only;
   return p.topic === 'basics' || o.topics.includes(p.topic);
 }
 

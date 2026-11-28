@@ -19,8 +19,8 @@ Build a static web bundle with `npx expo export --platform web` (output in `dist
 
 | Requirement | Where |
 |---|---|
-| Spanish only, Mexico/Spain variety, A1–B2, topics (onboarding + "Shape your feed") | `src/screens/Preferences.tsx` |
-| Mixed free-scrolling infinite feed, tailored to level/topics/variety; A1 starts with basics lessons | `src/feed/buildFeed.ts`, `src/screens/Feed.tsx` |
+| Welcome / sign-up first, then onboarding (variety, level, topics) for new accounts; all editable later in Profile → Settings | `Auth.tsx`, `Preferences.tsx`, `Settings.tsx`, flow in `App.tsx` |
+| Instagram-style feed (stories row to focus a topic, post header, full-width media, like/listen/save action row); mixed infinite scroll, tailored to level/topics/variety; A1 starts with basics lessons | `src/feed/buildFeed.ts`, `src/screens/Feed.tsx` |
 | Post types: conversation+audio, meme, cloze, lesson, match game, word-order puzzle, video, smart review | `src/components/posts.tsx` |
 | Wrong answer shows the correct answer + explanation; "Save phrase" | `QuizBlock` in `posts.tsx` |
 | Smart quizzes: missed concepts come back as review posts every few posts | `weakConcepts` in `src/state/progress.ts`, `makeReviewPost` in `buildFeed.ts` |
@@ -30,7 +30,7 @@ Build a static web bundle with `npx expo export --platform web` (output in `dist
 | Guests can try 3 interactive posts, then are asked to sign up (scrolling stays free) | `GUEST_FREE_ANSWERS` in `src/state/types.ts` |
 | Audio | `expo-speech` text-to-speech (es-MX / es-ES) |
 
-Style follows the reference mockups: royal-blue header with a variety · level pill, white rounded cards, chunky Nunito, outlined blue pill buttons, green "That's it!" feedback, Feed / Saved / Profile tabs.
+Colors follow the reference mockups (royal-blue header with a variety · level pill, chunky Nunito, outlined blue pills) while the feed layout follows Instagram's structure, outlined blue pill buttons, green "That's it!" feedback, Feed / Saved / Profile tabs.
 
 ## What is a stand-in and needs real services
 

@@ -17,6 +17,7 @@ interface Store extends AppState {
   toggleSavePhrase: (p: Phrase, postId?: string) => void;
   isSaved: (es: string) => boolean;
   signIn: (email: string, name: string) => void;
+  continueAsGuest: () => void;
   signOut: () => void;
   resetAll: () => void;
 }
@@ -70,8 +71,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             : { ...s, saved: [{ ...p, id: uid(), postId, savedAt: Date.now() }, ...s.saved] },
         ),
       isSaved: (es) => state.saved.some((x) => x.es === es),
-      signIn: (email, name) => update((s) => ({ ...s, user: { email: email.trim().toLowerCase(), name: name.trim() } })),
-      signOut: () => update((s) => ({ ...s, user: null })),
+      signIn: (email, name) => update((s) => ({ ...s, welcomed: true, user: { email: email.trim().toLowerCase(), name: name.trim() } })),
+      continueAsGuest: () => update((s) => ({ ...s, welcomed: true })),
+      signOut: () => update((s) => ({ ...s, user: null, welcomed: false })),
       resetAll: () => update(() => DEFAULT_STATE),
     }),
     [state, ready, update],
