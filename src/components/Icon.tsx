@@ -4,7 +4,7 @@ import { colors } from '../theme';
 
 export type IconName =
   | 'home' | 'user' | 'bookmark' | 'heart' | 'speaker' | 'play' | 'stop'
-  | 'chevronDown' | 'chevronLeft' | 'settings' | 'check' | 'close' | 'arrowUpRight' | 'sparkle';
+  | 'chevronDown' | 'chevronLeft' | 'settings' | 'check' | 'close' | 'arrowUpRight' | 'sparkle' | 'logo' | 'trophy';
 
 /** One drawn icon set: 24px grid, 2px rounded stroke. `filled` fills the shape (liked, saved, active tab). */
 const PATHS: Record<IconName, string> = {
@@ -21,12 +21,14 @@ const PATHS: Record<IconName, string> = {
   check: 'm5 12.5 4.5 4.5L19 7.5',
   close: 'm6.5 6.5 11 11M17.5 6.5l-11 11',
   arrowUpRight: 'M7 17 17 7M9 7h8v8',
+  logo: 'M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-6.5L8 20v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z',
+  trophy: 'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4',
   sparkle: 'M12 3.5c.6 4.2 2.3 5.9 6.5 6.5-4.2.6-5.9 2.3-6.5 6.5-.6-4.2-2.3-5.9-6.5-6.5C9.7 9.4 11.4 7.7 12 3.5z',
 };
 
 const SOLID: IconName[] = ['play', 'stop'];
 
-export function Icon({ name, size = 24, color = colors.text, filled, stroke = 2 }: { name: IconName; size?: number; color?: string; filled?: boolean; stroke?: number }) {
+export function Icon({ name, size = 24, color = colors.ink, filled, stroke = 2 }: { name: IconName; size?: number; color?: string; filled?: boolean; stroke?: number }) {
   const solid = filled || SOLID.includes(name);
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">

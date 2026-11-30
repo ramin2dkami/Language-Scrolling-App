@@ -19,14 +19,14 @@ export function Settings({ onDone }: { onDone: () => void }) {
     );
   }
   return (
-    <ScrollView style={{ backgroundColor: colors.page }} contentContainerStyle={{ padding: 14 }}>
+    <ScrollView style={{ backgroundColor: colors.ground }} contentContainerStyle={{ padding: 14 }}>
       <Pressable onPress={onDone} accessibilityRole="button"><Back label="Profile" /></Pressable>
       <Txt style={s.h1}>Settings</Txt>
       <Card>
         <Txt style={s.h2}>Feed</Txt>
-        <Txt>{store.variety === 'mexico' ? '🇲🇽 Mexico' : '🇪🇸 Spain'} · Level {store.level}</Txt>
+        <Txt style={{ fontFamily: font.bold }}>{store.variety === 'mexico' ? '🇲🇽 Mexico' : '🇪🇸 Spain'} · Level {store.level}</Txt>
         <Txt style={{ color: colors.muted, marginTop: 2 }}>Topics: {store.topics.length ? store.topics.join(', ') : 'none'}</Txt>
-        <PillButton label="Change variety, level & topics" onPress={() => setSection('feed')} style={{ marginTop: 12 }} textStyle={{ fontSize: 16 }} />
+        <PillButton label="Change variety, level & topics" onPress={() => setSection('feed')} style={{ marginTop: 14 }} textStyle={{ fontSize: 16 }} />
       </Card>
       <Card>
         <Txt style={s.h2}>Account</Txt>
@@ -42,13 +42,13 @@ export function Settings({ onDone }: { onDone: () => void }) {
       <Card>
         <Txt style={s.h2}>Data</Txt>
         <Txt style={{ color: colors.muted }}>Clears progress, saved phrases and likes on this device.</Txt>
-        <PillButton label="Reset everything" onPress={store.resetAll} style={{ marginTop: 12, alignSelf: 'flex-start', borderColor: colors.red, paddingVertical: 8 }} textStyle={{ fontSize: 16, color: colors.red }} />
+        <PillButton label="Reset everything" onPress={store.resetAll} style={{ marginTop: 12, alignSelf: 'flex-start', borderColor: colors.red, minHeight: 44, paddingVertical: 8 }} textStyle={{ fontSize: 16, color: colors.red }} />
       </Card>
     </ScrollView>
   );
 }
 
 const s = StyleSheet.create({
-  h1: { fontFamily: font.black, fontSize: 30, margin: 6, marginBottom: 12 },
-  h2: { fontFamily: font.black, fontSize: 20, marginBottom: 6 },
+  h1: { fontFamily: font.black, fontSize: 34, lineHeight: 38, letterSpacing: -0.8, margin: 2, marginBottom: 14 },
+  h2: { fontFamily: font.black, fontSize: 21, lineHeight: 26, marginBottom: 8, letterSpacing: -0.2 },
 });

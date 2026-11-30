@@ -8,18 +8,22 @@ export type Tab = 'feed' | 'saved' | 'profile';
 
 export function Header({ onOpenSettings, hidePill }: { onOpenSettings: () => void; hidePill?: boolean }) {
   const { variety, level } = useStore();
+  const place = variety === 'mexico' ? 'Mexico' : 'Spain';
   return (
     <View style={s.header}>
-      <Text style={s.title} accessibilityRole="header">Language Scroll</Text>
+      <View style={s.brand}>
+        <View style={s.mark}><Icon name="logo" size={20} color="#fff" filled stroke={1.5} /></View>
+        <Text style={s.title} accessibilityRole="header">Language Scroll</Text>
+      </View>
       {!hidePill && (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Feed settings: ${variety === 'mexico' ? 'Mexico' : 'Spain'}, level ${level}`}
+          accessibilityLabel={`Feed settings: ${place}, level ${level}`}
           onPress={onOpenSettings}
-          style={({ pressed }) => [s.pill, pressed && { backgroundColor: 'rgba(255,255,255,0.28)' }]}
+          style={({ pressed }) => [s.pill, pressed && { backgroundColor: colors.ground }]}
         >
-          <Text style={s.pillText}>{variety === 'mexico' ? 'Mexico' : 'Spain'} · {level}</Text>
-          <Icon name="chevronDown" size={16} color="#fff" stroke={2.5} />
+          <Text style={s.pillText}>{place}</Text>
+          <View style={s.levelDot}><Text style={s.levelText}>{level}</Text></View>
         </Pressable>
       )}
     </View>
@@ -39,10 +43,9 @@ export function TabBar({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void
         const active = tab === t;
         return (
           <Pressable key={t} accessibilityRole="tab" accessibilityLabel={TABS[t].label} accessibilityState={{ selected: active }} onPress={() => onChange(t)} style={s.tab}>
-            <View style={[s.iconWrap, active && { backgroundColor: colors.blueSoft }]}>
-              <Icon name={TABS[t].icon} size={24} color={active ? colors.blue : colors.muted} filled={active} />
-            </View>
-            <Text style={[s.label, active && { color: colors.blue, fontFamily: font.black }]}>{TABS[t].label}</Text>
+            <View style={[s.indicator, active && { backgroundColor: colors.cobalt }]} />
+            <Icon name={TABS[t].icon} size={25} color={active ? colors.cobalt : colors.muted} filled={active} />
+            <Text style={[s.label, active && { color: colors.cobalt, fontFamily: font.black }]}>{TABS[t].label}</Text>
           </Pressable>
         );
       })}
@@ -51,12 +54,16 @@ export function TabBar({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void
 }
 
 const s = StyleSheet.create({
-  header: { backgroundColor: colors.blue, paddingHorizontal: 16, paddingVertical: 10, minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  title: { fontFamily: font.black, color: '#fff', fontSize: 24, letterSpacing: -0.3 },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.75)', borderRadius: 999, paddingVertical: 6, paddingLeft: 12, paddingRight: 8 },
-  pillText: { color: '#fff', fontFamily: font.bold, fontSize: 14 },
-  bar: { flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 6, paddingBottom: 6 },
-  tab: { flex: 1, alignItems: 'center', gap: 2, minHeight: 56, justifyContent: 'center' },
-  iconWrap: { width: 56, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  header: { backgroundColor: colors.paper, paddingHorizontal: 16, paddingVertical: 8, minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: colors.line },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 9 },
+  mark: { width: 32, height: 32, borderRadius: 10, backgroundColor: colors.cobalt, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-6deg' }] },
+  title: { fontFamily: font.black, color: colors.ink, fontSize: 22, letterSpacing: -0.4 },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 2, borderColor: colors.ink, borderRadius: 999, paddingVertical: 3, paddingLeft: 12, paddingRight: 4, minHeight: 36 },
+  pillText: { color: colors.ink, fontFamily: font.bold, fontSize: 14 },
+  levelDot: { backgroundColor: colors.ink, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
+  levelText: { color: '#fff', fontFamily: font.black, fontSize: 13 },
+  bar: { flexDirection: 'row', backgroundColor: colors.paper, borderTopWidth: 1, borderTopColor: colors.line, paddingBottom: 4 },
+  tab: { flex: 1, alignItems: 'center', gap: 2, minHeight: 58, justifyContent: 'center' },
+  indicator: { position: 'absolute', top: 0, width: 28, height: 3, borderBottomLeftRadius: 3, borderBottomRightRadius: 3, backgroundColor: 'transparent' },
   label: { fontFamily: font.bold, fontSize: 12, color: colors.muted },
 });
