@@ -32,7 +32,7 @@ interface PostBase {
   /** Restrict to one Spanish variety; omitted = both. */
   variety?: Variety;
   /** Who is speaking. Region defaults to `variety`, or the learner's variety when shared. */
-  speaker?: { name?: string; region: Variety };
+  speaker?: { name?: string; region: Variety; gender?: 'f' | 'm' };
   /** Why the feed is showing this post (set by buildFeed), e.g. "You missed 'tengo' earlier". */
   why?: string;
 }

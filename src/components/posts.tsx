@@ -126,7 +126,7 @@ function ActionRow({ post, audio }: { post: Post; audio?: string }) {
   const { variety, isSaved, toggleSavePhrase } = useStore();
   const phrase = 'phrase' in post ? post.phrase : undefined;
   const save = phrase ? <BookmarkButton saved={isSaved(phrase.es)} onPress={() => toggleSavePhrase(phrase, baseId(post.id))} /> : null;
-  if (audio) return <AudioBar text={audio} variety={variety} left={<LikeButton post={post} />} right={save} />;
+  if (audio) return <AudioBar text={audio} variety={variety} gender={post.speaker?.gender} left={<LikeButton post={post} />} right={save} />;
   return (
     <View style={s.actions}>
       <LikeButton post={post} />

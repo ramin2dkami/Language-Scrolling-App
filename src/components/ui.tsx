@@ -101,7 +101,7 @@ export function SceneView({ scene, height = 200, children, bleed }: { scene: Sce
 
 const BARS = [8, 16, 10, 22, 14, 26, 12, 18, 8, 20, 10, 14, 22, 12];
 
-export function AudioBar({ text, variety, left, right }: { text: string; variety: Variety; left?: React.ReactNode; right?: React.ReactNode }) {
+export function AudioBar({ text, variety, gender, left, right }: { text: string; variety: Variety; gender?: 'f' | 'm'; left?: React.ReactNode; right?: React.ReactNode }) {
   const [playing, setPlaying] = useState(false);
   const mounted = useRef(true);
   useEffect(() => () => { mounted.current = false; }, []);
@@ -111,7 +111,7 @@ export function AudioBar({ text, variety, left, right }: { text: string; variety
       setPlaying(false);
     } else {
       setPlaying(true);
-      speak(text, variety, () => mounted.current && setPlaying(false));
+      speak(text, variety, () => mounted.current && setPlaying(false), gender);
     }
   };
   return (
