@@ -9,17 +9,26 @@ const LEVEL_HINT: Record<Level, string> = {
   A1: 'Total beginner', A2: 'Basics down', B1: 'Holding conversations', B2: 'Comfortable, polishing',
 };
 
-export function Preferences({ onDone, first, onBack }: { onDone: () => void; first?: boolean; onBack?: () => void }) {
+export function Preferences({ onDone, first }: { onDone: () => void; first?: boolean }) {
+  return (
+    <ScrollView contentContainerStyle={s.body}>
+      <PreferencesForm onDone={onDone} first={first} />
+    </ScrollView>
+  );
+}
+
+/** The preference fields on their own, so Settings can embed them in its own scroll view. */
+export function PreferencesForm({ onDone, first, embedded }: { onDone: () => void; first?: boolean; embedded?: boolean }) {
   const store = useStore();
   const [variety, setVariety] = useState<Variety>(store.variety);
   const [level, setLevel] = useState<Level>(store.level);
   const [topics, setTopics] = useState<Topic[]>(store.topics);
   const toggle = (t: Topic) => setTopics((x) => (x.includes(t) ? x.filter((y) => y !== t) : [...x, t]));
   return (
-    <ScrollView contentContainerStyle={s.body}>
-      <Txt style={s.h1}>{first ? 'Set up your feed' : 'Feed settings'}</Txt>
+    <View>
+      {!embedded && <Txt style={s.h1}>{first ? 'Set up your feed' : 'Feed settings'}</Txt>}
       {first && <Txt style={{ color: colors.muted, marginTop: 4 }}>Pick your Spanish, your level and what you like. You can change all of this later in Settings.</Txt>}
-      <Txt style={s.h2}>Spanish variety</Txt>
+      <Txt style={[s.h2, embedded && { marginTop: 4 }]}>Spanish variety</Txt>
       <View style={s.row}>
         <View style={{ flex: 1 }}><Option label="🇲🇽 Mexico" state={variety === 'mexico' ? 'selected' : 'idle'} onPress={() => setVariety('mexico')} /></View>
         <View style={{ flex: 1 }}><Option label="🇪🇸 Spain" state={variety === 'spain' ? 'selected' : 'idle'} onPress={() => setVariety('spain')} /></View>
@@ -39,11 +48,11 @@ export function Preferences({ onDone, first, onBack }: { onDone: () => void; fir
           </View>
         ))}
       </View>
-      <View style={{ marginTop: 18 }}>
+      {!embedded && <View style={{ marginTop: 18 }}>
         <SceneView scene={{ bg: colors.yellow, chars: ['📻', '🎧'] }} height={110} />
-      </View>
-      <PillButton filled label={first ? "Show my feed" : "Save changes"} onPress={() => { store.savePreferences({ variety, level, topics: topics.length ? topics : ['everyday'] }); onDone(); }} style={{ marginTop: 16 }} />
-    </ScrollView>
+      </View>}
+      <PillButton filled label={first ? "Show my feed" : "Save feed settings"} onPress={() => { store.savePreferences({ variety, level, topics: topics.length ? topics : ['everyday'] }); onDone(); }} style={{ marginTop: 16 }} />
+    </View>
   );
 }
 

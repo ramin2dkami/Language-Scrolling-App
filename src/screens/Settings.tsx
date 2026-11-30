@@ -1,42 +1,35 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 import { colors, font } from '../theme';
-import { Preferences } from './Preferences';
+import { PreferencesForm } from './Preferences';
 import { Card, PillButton, Txt } from '../components/ui';
 import { useStore } from '../state/store';
 
-export function Settings({ onDone }: { onDone: () => void }) {
+/** Every configuration option lives here: feed preferences, account actions and data. */
+export function Settings({ onAuth }: { onAuth: () => void }) {
   const store = useStore();
-  const [section, setSection] = React.useState<'main' | 'feed'>('main');
-  if (section === 'feed') {
-    return (
-      <View style={{ flex: 1 }}>
-        <Pressable onPress={() => setSection('main')} accessibilityRole="button" style={{ padding: 14, paddingBottom: 0 }}>
-          <Txt style={{ color: colors.blue, fontFamily: font.bold }}>‹ Settings</Txt>
-        </Pressable>
-        <Preferences onDone={() => setSection('main')} />
-      </View>
-    );
-  }
+  const [saved, setSaved] = React.useState(false);
   return (
     <ScrollView contentContainerStyle={{ padding: 14 }}>
-      <Pressable onPress={onDone} accessibilityRole="button"><Txt style={{ color: colors.blue, fontFamily: font.bold, marginLeft: 4 }}>‹ Profile</Txt></Pressable>
       <Txt style={s.h1}>Settings</Txt>
       <Card>
-        <Txt style={s.h2}>Feed</Txt>
-        <Txt>{store.variety === 'mexico' ? '🇲🇽 Mexico' : '🇪🇸 Spain'} · Level {store.level}</Txt>
-        <Txt style={{ color: colors.muted, marginTop: 2 }}>Topics: {store.topics.length ? store.topics.join(', ') : 'none'}</Txt>
-        <PillButton label="Change variety, level & topics" onPress={() => setSection('feed')} style={{ marginTop: 12 }} textStyle={{ fontSize: 16 }} />
+        <Txt style={s.h2}>Feed preferences</Txt>
+        <Txt style={{ color: colors.muted, marginBottom: 8 }}>Choose your Spanish, your level and what you like to see.</Txt>
+        <PreferencesForm embedded onDone={() => setSaved(true)} />
+        {saved && <Txt style={{ color: colors.green, fontFamily: font.bold, marginTop: 8 }}>✓ Saved. Your feed will update.</Txt>}
       </Card>
       <Card>
         <Txt style={s.h2}>Account</Txt>
         {store.user ? (
           <>
-            <Txt>{store.user.name || 'Learner'} · {store.user.email}</Txt>
+            <Txt>Signed in as {store.user.email}</Txt>
             <PillButton label="Sign out" onPress={store.signOut} style={{ marginTop: 12, alignSelf: 'flex-start', paddingVertical: 8 }} textStyle={{ fontSize: 16 }} />
           </>
         ) : (
-          <Txt style={{ color: colors.muted }}>You're browsing as a guest. Create an account from the Profile tab.</Txt>
+          <>
+            <Txt style={{ color: colors.muted }}>You're browsing as a guest. Create an account to keep your progress.</Txt>
+            <PillButton filled label="Create free account" onPress={onAuth} style={{ marginTop: 12 }} />
+          </>
         )}
       </Card>
       <Card>
@@ -49,6 +42,6 @@ export function Settings({ onDone }: { onDone: () => void }) {
 }
 
 const s = StyleSheet.create({
-  h1: { fontFamily: font.black, fontSize: 30, margin: 6, marginBottom: 12 },
+  h1: { fontFamily: font.black, fontSize: 30, marginBottom: 12, marginTop: 4, paddingHorizontal: 4 },
   h2: { fontFamily: font.black, fontSize: 20, marginBottom: 6 },
 });

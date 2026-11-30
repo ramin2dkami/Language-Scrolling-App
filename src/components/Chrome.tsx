@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, font } from '../theme';
 import { useStore } from '../state/store';
 
-export type Tab = 'feed' | 'saved' | 'profile';
+export type Tab = 'feed' | 'saved' | 'profile' | 'settings';
 
 export function Header({ onOpenSettings, hidePill }: { onOpenSettings: () => void; hidePill?: boolean }) {
   const { variety, level } = useStore();
@@ -17,7 +17,7 @@ export function Header({ onOpenSettings, hidePill }: { onOpenSettings: () => voi
   );
 }
 
-const ICON: Record<Tab, [string, string]> = { feed: ['⌂', 'Feed'], saved: ['🔖', 'Saved'], profile: ['👤', 'Profile'] };
+const ICON: Record<Tab, [string, string]> = { feed: ['⌂', 'Feed'], saved: ['🔖', 'Saved'], profile: ['👤', 'Profile'], settings: ['⚙️', 'Settings'] };
 
 export function TabBar({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void }) {
   return (
