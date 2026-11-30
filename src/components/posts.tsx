@@ -5,7 +5,7 @@ import { baseId } from '../feed/buildFeed';
 import { useStore } from '../state/store';
 import { shuffle } from '../lib/util';
 import { speak } from '../lib/speech';
-import { Level, LessonPost, MatchPost, OrderPost, Phrase, Post } from '../types';
+import { Level, LessonPost, MatchPost, OrderPost, Phrase, Post, Variety } from '../types';
 import { Icon } from './Icon';
 import { AudioBar, BookmarkButton, Option, OptionState, PillButton, SceneView, ToneContext, Txt } from './ui';
 
@@ -89,6 +89,7 @@ function QuizBlock({ post, onGuestGate, hidden, onAnswered }: { post: Quiz; onGu
   const right = picked === post.answer;
   return (
     <View>
+      {post.why ? <Txt style={s.why}>{post.why}</Txt> : null}
       <Txt style={s.question}>{post.question}</Txt>
       {locked ? (
         <LockedNotice onPress={onGuestGate} />
@@ -244,7 +245,7 @@ function Lesson({ post }: { post: LessonPost }) {
         <View key={it.es} style={s.lessonRow}>
           <Pressable style={{ flex: 1 }} onPress={() => speak(it.es.replace('…', ''), variety)} accessibilityRole="button" accessibilityLabel={`Play ${it.es}`}>
             <View style={s.lessonText}>
-              <View style={s.speaker}><Icon name="speaker" size={18} color="#fff" /></View>
+              <View style={s.speakerChip}><Icon name="speaker" size={18} color="#fff" /></View>
               <View style={{ flex: 1 }}>
                 <Txt style={{ fontFamily: font.black, fontSize: 21, lineHeight: 25 }}>{it.es}</Txt>
                 <Txt style={{ color: colors.muted, fontSize: 15, lineHeight: 20 }}>{it.en}</Txt>
@@ -370,6 +371,26 @@ export const FIELD: Record<Post['type'], { name: string; emoji: string; tone: st
   review: { name: 'tu.repaso', emoji: '🔁', tone: colors.pink },
 };
 
+const REGION: Record<Variety, { flag: string; label: string }> = {
+  mexico: { flag: '🇲🇽', label: 'Mexico' },
+  spain: { flag: '🇪🇸', label: 'Spain' },
+};
+
+/** Small "🇲🇽 Mexico · Sofía" chip for spoken posts. */
+function SpeakerChip({ post }: { post: Post }) {
+  const { variety } = useStore();
+  if (post.type === 'lesson' || post.type === 'match' || post.type === 'order') return null;
+  const region = post.speaker?.region ?? post.variety ?? variety;
+  const r = REGION[region];
+  const name = post.speaker?.name;
+  return (
+    <View style={s.speakerChip} accessibilityLabel={`Speaker from ${r.label}${name ? `, ${name}` : ''}`}>
+      <Text style={{ fontSize: 12 }}>{r.flag}</Text>
+      <Txt style={s.speakerChipText}>{r.label}{name ? ` · ${name}` : ''}</Txt>
+    </View>
+  );
+}
+
 export function PostCard({ post, onGuestGate }: PostProps) {
   let body: React.ReactNode;
   switch (post.type) {
@@ -395,7 +416,10 @@ export function PostCard({ post, onGuestGate }: PostProps) {
           </View>
           <View style={[s.levelTag, { backgroundColor: colors.ground }]}><Text style={s.levelText}>{post.level}</Text></View>
         </View>
-        <View style={s.postBody}>{body}</View>
+        <View style={s.postBody}>
+          <SpeakerChip post={post} />
+          {body}
+        </View>
       </View>
     </ToneContext.Provider>
   );
@@ -415,6 +439,9 @@ const s = StyleSheet.create({
   question: { fontFamily: font.black, fontSize: 23, marginTop: 10, marginBottom: 2, lineHeight: 28, letterSpacing: -0.2 },
   title: { fontFamily: font.black, fontSize: 28, lineHeight: 32, marginTop: 6, letterSpacing: -0.3 },
   feedback: { borderRadius: radius.tile, padding: 14, marginTop: 14 },
+  why: { color: colors.muted, fontSize: 13, marginBottom: 6 },
+  speakerChip: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.cobaltSoft, borderRadius: 12, paddingVertical: 3, paddingHorizontal: 8 },
+  speakerChipText: { fontFamily: font.bold, fontSize: 12, color: colors.ink },
   fbHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   fbTitle: { fontFamily: font.black, fontSize: 22, lineHeight: 26 },
   badge: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
