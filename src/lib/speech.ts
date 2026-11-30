@@ -1,5 +1,38 @@
 import * as Speech from 'expo-speech';
+import { createAudioPlayer, AudioPlayer } from 'expo-audio';
 import { Variety } from '../types';
+import { CLIPS } from './clips';
+
+let player: AudioPlayer | null = null;
+let sub: { remove: () => void } | null = null;
+let clipDone: (() => void) | null = null;
+
+function stopClip() {
+  try { sub?.remove(); player?.pause(); player?.remove(); } catch {}
+  sub = null;
+  player = null;
+  const d = clipDone;
+  clipDone = null;
+  d?.(); // tell the previous play button it was stopped
+}
+
+/** Play the pre-generated neural clip if we have one. Returns false if not. */
+function playClip(text: string, variety: Variety, done: () => void): boolean {
+  const src = CLIPS[variety]?.[text.trim()] ?? CLIPS[variety === 'spain' ? 'mexico' : 'spain']?.[text.trim()];
+  if (!src) return false;
+  try {
+    stopClip();
+    const p = createAudioPlayer(src);
+    player = p;
+    clipDone = done;
+    sub = p.addListener('playbackStatusUpdate', (st: any) => { if (st?.didJustFinish && player === p) { clipDone = null; stopClip(); done(); } });
+    p.play();
+    return true;
+  } catch {
+    stopClip();
+    return false;
+  }
+}
 
 let current: string | null = null;
 const picked: Partial<Record<Variety, string | null>> = {};
@@ -52,11 +85,13 @@ async function bestVoice(variety: Variety): Promise<string | null> {
 
 export async function speak(text: string, variety: Variety, onDone?: () => void) {
   Speech.stop();
+  stopClip();
   current = text;
   const done = () => {
     if (current === text) current = null;
     onDone?.();
   };
+  if (playClip(text, variety, done)) return;
   try {
     const voice = await bestVoice(variety);
     if (current !== text) return done();
@@ -77,4 +112,5 @@ export async function speak(text: string, variety: Variety, onDone?: () => void)
 export function stopSpeaking() {
   current = null;
   Speech.stop();
+  stopClip();
 }
