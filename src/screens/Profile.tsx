@@ -16,7 +16,7 @@ export function Profile({ onAuth, onSettings }: { onAuth: () => void; onSettings
   const nudge = levelUpNudge(s.attempts, s.level, s.levelChangedAt);
   const weak = weakConcepts(s.attempts).map((c) => vocabById(c)?.es ?? c.replace('phrase:', '')).slice(0, 6);
   return (
-    <ScrollView contentContainerStyle={{ padding: 14 }}>
+    <ScrollView style={{ backgroundColor: colors.page }} contentContainerStyle={{ padding: 14, paddingBottom: 28 }}>
       <Txt style={st.h1}>Profile</Txt>
       <Card>
         {s.user ? (
@@ -35,7 +35,7 @@ export function Profile({ onAuth, onSettings }: { onAuth: () => void; onSettings
       </Card>
       <Card>
         <Txt style={st.h2}>Your Spanish</Txt>
-        <Txt>{s.variety === 'mexico' ? '🇲🇽 Mexico' : '🇪🇸 Spain'} · Level {s.level}</Txt>
+        <Txt style={{ color: colors.muted }}>{s.variety === 'mexico' ? '🇲🇽 Mexico' : '🇪🇸 Spain'} · Level {s.level}</Txt>
         <View style={st.statRow}>
           <Stat label={`Avg score at ${s.level}`} value={avg === null ? '—' : `${avg}%`} />
           <Stat label="Overall" value={overall === null ? '—' : `${overall}%`} />
@@ -43,15 +43,15 @@ export function Profile({ onAuth, onSettings }: { onAuth: () => void; onSettings
         </View>
         <View style={st.bar}><View style={[st.barFill, { width: `${avg ?? 0}%` }]} /></View>
         <Txt style={{ color: colors.muted, marginTop: 6 }}>
-          {nudge ? `🚀 You're ready for ${nudge.next}!` : `Aim for 85%+ over 10 answers to be nudged to ${LEVELS[LEVELS.indexOf(s.level) + 1] ?? 'the top'}.`}
+          {nudge ? `You're ready for ${nudge.next}!` : `Aim for 85%+ over 10 answers to be nudged to ${LEVELS[LEVELS.indexOf(s.level) + 1] ?? 'the top'}.`}
         </Txt>
         {nudge && <PillButton filled label={`Move up to ${nudge.next}`} onPress={() => s.setLevel(nudge.next)} style={{ marginTop: 10 }} />}
-        <PillButton label="⚙ Settings" onPress={onSettings} style={{ marginTop: 10 }} textStyle={{ fontSize: 16 }} />
+        <PillButton label="Settings" icon="settings" onPress={onSettings} style={{ marginTop: 10 }} textStyle={{ fontSize: 16 }} />
       </Card>
       <Card>
         <Txt style={st.h2}>Smart quiz focus</Txt>
         <Txt style={{ color: colors.muted, marginBottom: 6 }}>Words you've missed come back in your feed until they stick.</Txt>
-        {weak.length ? weak.map((w) => <Txt key={w} style={{ fontFamily: font.bold, fontSize: 18 }}>• {w}</Txt>) : <Txt>Nothing yet. Nice!</Txt>}
+        {weak.length ? <View style={st.chips}>{weak.map((w) => <View key={w} style={st.chip}><Txt style={{ fontFamily: font.bold, fontSize: 16, color: colors.blue }}>{w}</Txt></View>)}</View> : <Txt style={{ fontFamily: font.bold }}>Nothing yet. Keep scrolling.</Txt>}
       </Card>
     </ScrollView>
   );
@@ -70,5 +70,7 @@ const st = StyleSheet.create({
   name: { fontFamily: font.black, fontSize: 24 },
   statRow: { flexDirection: 'row', marginTop: 12 },
   bar: { height: 10, borderRadius: 5, backgroundColor: colors.blueSoft, marginTop: 8, overflow: 'hidden' },
-  barFill: { height: 10, backgroundColor: colors.blue },
+  barFill: { height: 10, borderRadius: 5, backgroundColor: colors.blue },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: { backgroundColor: colors.blueSoft, borderRadius: 999, paddingVertical: 6, paddingHorizontal: 14 },
 });

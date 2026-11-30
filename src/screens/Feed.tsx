@@ -4,6 +4,7 @@ import { colors, font } from '../theme';
 import { Post, Topic, TOPICS } from '../types';
 import { PostCard } from '../components/posts';
 import { PillButton, Txt } from '../components/ui';
+import { Icon } from '../components/Icon';
 import { buildFeedPage } from '../feed/buildFeed';
 import { useStore } from '../state/store';
 import { averageScore, currentAttempts, levelUpNudge, weakConcepts } from '../state/progress';
@@ -52,7 +53,10 @@ export function Feed({ onGuestGate }: { onGuestGate: () => void }) {
           <Stories focus={focus} onPick={setFocus} />
           {nudge && !dismissed && (
             <View style={s.nudge}>
-              <Txt style={{ fontFamily: font.black, fontSize: 18 }}>🚀 Ready for {nudge.next}?</Txt>
+              <View style={s.nudgeHead}>
+                <Icon name="sparkle" size={20} color={colors.green} filled />
+                <Txt style={{ fontFamily: font.black, fontSize: 18 }}>Ready for {nudge.next}?</Txt>
+              </View>
               <Txt style={{ marginTop: 4 }}>You're averaging {nudge.avg}% on comprehension posts at {store.level}. Time to level up!</Txt>
               <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
                 <PillButton filled label={`Move up to ${nudge.next}`} onPress={() => store.setLevel(nudge.next)} style={{ paddingVertical: 8 }} textStyle={{ fontSize: 16 }} />
@@ -61,7 +65,7 @@ export function Feed({ onGuestGate }: { onGuestGate: () => void }) {
             </View>
           )}
           {avg !== null && !nudge && (
-            <Txt style={{ color: colors.muted, margin: 12, marginBottom: 6 }}>Comprehension at {store.level}: {avg}% · keep scrolling</Txt>
+            <Txt style={s.avg}>Comprehension at {store.level}: {avg}%</Txt>
           )}
         </View>
       }
@@ -84,7 +88,7 @@ function Stories({ focus, onPick }: { focus: Topic | null; onPick: (t: Topic | n
         const active = focus === st.id;
         return (
           <Pressable key={st.label} onPress={() => onPick(st.id)} accessibilityRole="button" accessibilityState={{ selected: active }} accessibilityLabel={`${st.label} stories`} style={s.story}>
-            <View style={[s.storyRing, { borderColor: st.ring, opacity: active ? 1 : 0.85 }, active && { borderWidth: 4 }]}>
+            <View style={[s.storyRing, { borderColor: st.ring }, active && { borderWidth: 4, backgroundColor: colors.blueSoft }]}>
               <View style={s.storyInner}><Text style={{ fontSize: 28 }}>{st.emoji}</Text></View>
             </View>
             <Txt style={[s.storyLabel, active && { fontFamily: font.black, color: colors.blue }]}>{st.label}</Txt>
@@ -96,11 +100,13 @@ function Stories({ focus, onPick }: { focus: Topic | null; onPick: (t: Topic | n
 }
 
 const s = StyleSheet.create({
-  storiesWrap: { borderBottomWidth: 1, borderBottomColor: '#EEF0F6', flexGrow: 0 },
+  storiesWrap: { borderBottomWidth: 8, borderBottomColor: colors.page, flexGrow: 0 },
   stories: { paddingHorizontal: 12, paddingVertical: 12, gap: 14 },
   story: { alignItems: 'center', width: 70 },
-  storyRing: { width: 66, height: 66, borderRadius: 33, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
-  storyInner: { width: 54, height: 54, borderRadius: 27, backgroundColor: colors.blueSoft, alignItems: 'center', justifyContent: 'center' },
-  storyLabel: { fontSize: 12, marginTop: 4, fontFamily: font.bold },
+  storyRing: { width: 68, height: 68, borderRadius: 34, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
+  storyInner: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.blueSoft, alignItems: 'center', justifyContent: 'center' },
+  storyLabel: { fontSize: 12, marginTop: 5, fontFamily: font.bold, color: colors.text },
   nudge: { margin: 12, backgroundColor: colors.greenSoft, borderRadius: 20, padding: 14, marginBottom: 14 },
+  nudgeHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  avg: { color: colors.muted, fontSize: 14, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 2 },
 });

@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { colors, font } from '../theme';
 import { Preferences } from './Preferences';
-import { Card, PillButton, Txt } from '../components/ui';
+import { Back, Card, PillButton, Txt } from '../components/ui';
 import { useStore } from '../state/store';
 
 export function Settings({ onDone }: { onDone: () => void }) {
@@ -12,15 +12,15 @@ export function Settings({ onDone }: { onDone: () => void }) {
     return (
       <View style={{ flex: 1 }}>
         <Pressable onPress={() => setSection('main')} accessibilityRole="button" style={{ padding: 14, paddingBottom: 0 }}>
-          <Txt style={{ color: colors.blue, fontFamily: font.bold }}>‹ Settings</Txt>
+          <Back label="Settings" />
         </Pressable>
         <Preferences onDone={() => setSection('main')} />
       </View>
     );
   }
   return (
-    <ScrollView contentContainerStyle={{ padding: 14 }}>
-      <Pressable onPress={onDone} accessibilityRole="button"><Txt style={{ color: colors.blue, fontFamily: font.bold, marginLeft: 4 }}>‹ Profile</Txt></Pressable>
+    <ScrollView style={{ backgroundColor: colors.page }} contentContainerStyle={{ padding: 14 }}>
+      <Pressable onPress={onDone} accessibilityRole="button"><Back label="Profile" /></Pressable>
       <Txt style={s.h1}>Settings</Txt>
       <Card>
         <Txt style={s.h2}>Feed</Txt>

@@ -3,15 +3,16 @@ import { Pressable, StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } fr
 import { colors, font, radius } from '../theme';
 import { speak, stopSpeaking } from '../lib/speech';
 import { Scene, Variety } from '../types';
+import { Icon, IconName } from './Icon';
 
 export function Txt({ style, ...p }: React.ComponentProps<typeof Text>) {
   return <Text {...p} style={[{ fontFamily: font.regular, color: colors.text, fontSize: 16 }, style]} />;
 }
 
 export function PillButton({
-  label, onPress, filled, disabled, style, textStyle,
+  label, onPress, filled, disabled, style, textStyle, icon, iconFilled,
 }: {
-  label: string; onPress: () => void; filled?: boolean; disabled?: boolean;
+  label: string; onPress: () => void; filled?: boolean; disabled?: boolean; icon?: IconName; iconFilled?: boolean;
   style?: StyleProp<ViewStyle>; textStyle?: StyleProp<TextStyle>;
 }) {
   return (
@@ -23,6 +24,7 @@ export function PillButton({
         s.pill, filled && { backgroundColor: colors.blue }, pressed && { opacity: 0.8 }, disabled && { opacity: 0.4 }, style,
       ]}
     >
+      {icon ? <View style={{ marginRight: 8 }}><Icon name={icon} size={18} filled={iconFilled} color={StyleSheet.flatten(textStyle)?.color as string ?? (filled ? '#fff' : colors.blue)} /></View> : null}
       <Text style={[s.pillText, filled && { color: '#fff' }, textStyle]}>{label}</Text>
     </Pressable>
   );
@@ -34,7 +36,8 @@ export function Option({ label, onPress, state = 'idle', disabled }: { label: st
   const bg =
     state === 'correct' ? colors.greenSoft : state === 'wrong' ? colors.redSoft : state === 'selected' ? colors.blueSoft : '#fff';
   const border = state === 'correct' ? colors.green : state === 'wrong' ? colors.red : colors.blue;
-  const mark = state === 'correct' ? '✓' : state === 'wrong' ? '✗' : state === 'selected' ? '✓' : '';
+  const mark = state === 'correct' || state === 'selected' ? 'check' : state === 'wrong' ? 'close' : null;
+  const tint = state === 'correct' ? colors.green : state === 'wrong' ? colors.red : colors.blue;
   return (
     <Pressable
       accessibilityRole="button"
@@ -43,7 +46,7 @@ export function Option({ label, onPress, state = 'idle', disabled }: { label: st
       style={({ pressed }) => [s.option, { backgroundColor: bg, borderColor: border, opacity: state === 'dim' ? 0.5 : pressed ? 0.85 : 1 }]}
     >
       <Text style={[s.optionText, { color: state === 'correct' ? colors.green : state === 'wrong' ? colors.red : colors.blue }]}>{label}</Text>
-      {mark ? <Text style={[s.mark, { color: border }]}>{mark}</Text> : null}
+      {mark ? <View style={{ marginLeft: 8 }}><Icon name={mark} size={20} color={tint} stroke={3} /></View> : null}
     </Pressable>
   );
 }
@@ -90,7 +93,7 @@ export function AudioBar({ text, variety, left, right }: { text: string; variety
     <View style={s.audioRow}>
       {left}
       <Pressable accessibilityRole="button" accessibilityLabel={playing ? 'Stop audio' : 'Play audio'} onPress={toggle} style={s.play}>
-        <Text style={{ color: colors.blue, fontSize: 18 }}>{playing ? '■' : '▶'}</Text>
+        <Icon name={playing ? 'stop' : 'play'} size={playing ? 14 : 18} color={colors.blue} />
       </Pressable>
       <View style={s.wave}>
         {BARS.map((h, i) => (
@@ -105,8 +108,8 @@ export function AudioBar({ text, variety, left, right }: { text: string; variety
 
 export function BookmarkButton({ saved, onPress }: { saved: boolean; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={saved ? 'Remove saved phrase' : 'Save phrase'} onPress={onPress} hitSlop={10}>
-      <Text style={{ fontSize: 24, opacity: saved ? 1 : 0.4 }}>🔖</Text>
+    <Pressable accessibilityRole="button" accessibilityLabel={saved ? 'Remove saved phrase' : 'Save phrase'} onPress={onPress} hitSlop={12} style={s.iconBtn}>
+      <Icon name="bookmark" size={26} color={saved ? colors.blue : colors.text} filled={saved} />
     </Pressable>
   );
 }
@@ -116,7 +119,7 @@ export function Card({ children, style }: { children: React.ReactNode; style?: S
 }
 
 const s = StyleSheet.create({
-  pill: { borderWidth: 2.5, borderColor: colors.blue, borderRadius: radius.pill, paddingVertical: 13, paddingHorizontal: 22, alignItems: 'center', backgroundColor: '#fff' },
+  pill: { borderWidth: 2.5, borderColor: colors.blue, borderRadius: radius.pill, paddingVertical: 13, paddingHorizontal: 22, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', backgroundColor: '#fff' },
   pillText: { fontFamily: font.bold, fontSize: 18, color: colors.blue },
   option: { borderWidth: 2.5, borderRadius: radius.pill, paddingVertical: 12, paddingHorizontal: 22, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 10 },
   optionText: { fontFamily: font.bold, fontSize: 20, textAlign: 'center', flexShrink: 1 },
@@ -128,8 +131,18 @@ const s = StyleSheet.create({
   chars: { flexDirection: 'row', alignItems: 'flex-end', gap: 14, paddingBottom: 10 },
   bubble: { position: 'absolute', maxWidth: '58%', backgroundColor: '#fff', borderRadius: 18, paddingVertical: 7, paddingHorizontal: 12, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 2 } },
   bubbleText: { fontFamily: font.bold, fontSize: 15, color: colors.text, textAlign: 'center' },
-  audioRow: { flexDirection: 'row', alignItems: 'center', marginTop: 8, gap: 12 },
-  play: { width: 46, height: 34, borderRadius: 17, backgroundColor: colors.blueSoft, alignItems: 'center', justifyContent: 'center' },
+  audioRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 2 },
+  play: { width: 52, height: 40, borderRadius: 20, backgroundColor: colors.blueSoft, alignItems: 'center', justifyContent: 'center' },
   wave: { flexDirection: 'row', alignItems: 'center', gap: 3, height: 30 },
+  iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   card: { backgroundColor: colors.card, borderRadius: radius.card, padding: 12, marginBottom: 16, shadowColor: '#1a2a6c', shadowOpacity: 0.07, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
 });
+
+export function Back({ label }: { label: string }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 44 }}>
+      <Icon name="chevronLeft" size={22} color={colors.blue} stroke={2.5} />
+      <Text style={{ fontFamily: font.bold, fontSize: 16, color: colors.blue }}>{label}</Text>
+    </View>
+  );
+}
