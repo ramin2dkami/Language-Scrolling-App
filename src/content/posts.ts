@@ -137,7 +137,7 @@ export const SEED_POSTS: Post[] = [
     phrase: { es: 'Ya voy', en: "I'm coming" },
   },
   {
-    id: 'conv-cine-mx', type: 'conversation', level: 'A2', topic: 'everyday', variety: 'mexico', concepts: ['te-late', 'ocho-y-media'],
+    id: 'conv-cine-mx', speaker: { name: 'Sofía', region: 'mexico' }, type: 'conversation', level: 'A2', topic: 'everyday', variety: 'mexico', concepts: ['te-late', 'ocho-y-media'],
     scene: talk(S.teal, ['¿Vamos al cine?', '¿Te late? La película empieza a las ocho y media.'], '🎬'),
     audio: '¿Vamos al cine? ¿Te late? La película empieza a las ocho y media.',
     question: 'What does "¿Te late?" mean here?', options: ['Are you late?', 'Are you up for it?', 'Do you like movies?'], answer: 1,
@@ -145,7 +145,7 @@ export const SEED_POSTS: Post[] = [
     phrase: { es: '¿Te late?', en: 'Are you up for it?' },
   },
   {
-    id: 'conv-cine-es', type: 'conversation', level: 'A2', topic: 'everyday', variety: 'spain', concepts: ['te-apetece', 'ocho-y-media'],
+    id: 'conv-cine-es', speaker: { name: 'Lucía', region: 'spain' }, type: 'conversation', level: 'A2', topic: 'everyday', variety: 'spain', concepts: ['te-apetece', 'ocho-y-media'],
     scene: talk(S.teal, ['¿Vamos al cine?', '¿Te apetece? La película empieza a las ocho y media.'], '🎬'),
     audio: '¿Vamos al cine? ¿Te apetece? La película empieza a las ocho y media.',
     question: 'What does "¿Te apetece?" mean here?', options: ['Are you hungry?', 'Do you fancy it?', 'Are you ready?'], answer: 1,
@@ -153,7 +153,7 @@ export const SEED_POSTS: Post[] = [
     phrase: { es: '¿Te apetece?', en: 'Do you fancy it?' },
   },
   {
-    id: 'conv-boleto', type: 'conversation', level: 'A2', topic: 'travel', concepts: ['el-boleto', 'a-la-izquierda'],
+    id: 'conv-boleto', speaker: { name: 'Valeria', region: 'mexico' }, type: 'conversation', level: 'A2', topic: 'travel', concepts: ['el-boleto', 'a-la-izquierda'],
     scene: { bg: S.sky, chars: ['🧑🏽‍✈️', GIRL], bubbles: ['Su boleto, por favor.', 'Aquí tiene. ¿El andén está a la izquierda?'], prop: '🎫' },
     audio: 'Su boleto, por favor. Aquí tiene. ¿El andén está a la izquierda?',
     question: 'What does she ask about?', options: ['The platform being on the left', 'The price of the ticket', 'The train time'], answer: 0,
@@ -208,7 +208,7 @@ export const SEED_POSTS: Post[] = [
     phrase: { es: 'Siga derecho', en: 'Keep going straight' },
   },
   {
-    id: 'conv-concierto', type: 'conversation', level: 'B1', topic: 'music', concepts: ['el-concierto', 'a-poco'],
+    id: 'conv-concierto', speaker: { name: 'Diego', region: 'mexico' }, type: 'conversation', level: 'B1', topic: 'music', concepts: ['el-concierto', 'a-poco'],
     scene: talk(S.lilac, ['Conseguí boletos para el concierto del sábado.', '¿A poco? ¡Qué padre!'], '🎸'),
     audio: 'Conseguí boletos para el concierto del sábado. ¿A poco? ¡Qué padre!',
     variety: 'mexico',
@@ -217,7 +217,7 @@ export const SEED_POSTS: Post[] = [
     phrase: { es: '¿A poco?', en: 'Really?' },
   },
   {
-    id: 'conv-vale', type: 'conversation', level: 'B1', topic: 'everyday', variety: 'spain', concepts: ['vale', 'no-pasa-nada'],
+    id: 'conv-vale', speaker: { name: 'Carmen', region: 'spain' }, type: 'conversation', level: 'B1', topic: 'everyday', variety: 'spain', concepts: ['vale', 'no-pasa-nada'],
     scene: talk(S.gold, ['Perdona, llego tarde.', 'No pasa nada. Vale, empecemos.']),
     audio: 'Perdona, llego tarde. No pasa nada. Vale, empecemos.',
     question: 'What does "No pasa nada" mean?', options: ["It's no problem", 'Nothing is happening', "Don't go"], answer: 0,

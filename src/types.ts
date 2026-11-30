@@ -31,6 +31,8 @@ interface PostBase {
   concepts: string[];
   /** Restrict to one Spanish variety; omitted = both. */
   variety?: Variety;
+  /** Who is speaking. Region defaults to `variety`, or the learner's variety when shared. */
+  speaker?: { name?: string; region: Variety };
 }
 
 interface QuizFields {

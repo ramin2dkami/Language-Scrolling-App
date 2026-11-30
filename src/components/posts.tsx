@@ -5,7 +5,7 @@ import { baseId } from '../feed/buildFeed';
 import { useStore } from '../state/store';
 import { shuffle } from '../lib/util';
 import { speak } from '../lib/speech';
-import { Level, LessonPost, MatchPost, OrderPost, Phrase, Post } from '../types';
+import { Level, LessonPost, MatchPost, OrderPost, Phrase, Post, Variety } from '../types';
 import { AudioBar, BookmarkButton, Option, OptionState, PillButton, SceneView, Txt } from './ui';
 
 const Media = (p: React.ComponentProps<typeof SceneView>) => <SceneView {...p} bleed />;
@@ -347,6 +347,26 @@ const HANDLE: Record<Post['type'], { name: string; emoji: string; ring: string }
   review: { name: 'tu.repaso', emoji: '🔁', ring: '#F8786B' },
 };
 
+const REGION: Record<Variety, { flag: string; label: string }> = {
+  mexico: { flag: '🇲🇽', label: 'Mexico' },
+  spain: { flag: '🇪🇸', label: 'Spain' },
+};
+
+/** Small "🇲🇽 Mexico · Sofía" chip for spoken posts. */
+function SpeakerChip({ post }: { post: Post }) {
+  const { variety } = useStore();
+  if (post.type === 'lesson' || post.type === 'match' || post.type === 'order') return null;
+  const region = post.speaker?.region ?? post.variety ?? variety;
+  const r = REGION[region];
+  const name = post.speaker?.name;
+  return (
+    <View style={s.speaker} accessibilityLabel={`Speaker from ${r.label}${name ? `, ${name}` : ''}`}>
+      <Text style={{ fontSize: 12 }}>{r.flag}</Text>
+      <Txt style={s.speakerText}>{r.label}{name ? ` · ${name}` : ''}</Txt>
+    </View>
+  );
+}
+
 export function PostCard({ post, onGuestGate }: PostProps) {
   let body: React.ReactNode;
   switch (post.type) {
@@ -369,6 +389,7 @@ export function PostCard({ post, onGuestGate }: PostProps) {
           <Txt style={s.handle}>{name}</Txt>
           <Txt style={s.sub}>{TYPE_LABEL[post.type]} · {post.level}</Txt>
         </View>
+        <SpeakerChip post={post} />
       </View>
       <View style={s.postBody}>{body}</View>
     </View>
@@ -381,6 +402,8 @@ const s = StyleSheet.create({
   ring: { width: 38, height: 38, borderRadius: 19, borderWidth: 2.5, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
   handle: { fontFamily: font.black, fontSize: 15, lineHeight: 18 },
   sub: { fontFamily: font.regular, fontSize: 13, color: colors.muted, lineHeight: 16 },
+  speaker: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.blueSoft, borderRadius: 12, paddingVertical: 3, paddingHorizontal: 8 },
+  speakerText: { fontFamily: font.bold, fontSize: 12, color: colors.text },
   postBody: { paddingHorizontal: 14 },
   actions: { flexDirection: 'row', alignItems: 'center', marginTop: 8, gap: 12 },
   metaRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8, paddingHorizontal: 4 },
