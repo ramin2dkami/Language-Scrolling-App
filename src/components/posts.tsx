@@ -5,7 +5,7 @@ import { baseId } from '../feed/buildFeed';
 import { useStore } from '../state/store';
 import { shuffle } from '../lib/util';
 import { speak } from '../lib/speech';
-import { Level, LessonPost, MatchPost, OrderPost, Phrase, Post, RegionalNote, Variety } from '../types';
+import { Level, LessonPost, MatchPost, OrderPost, Phrase, Post, Variety } from '../types';
 import { AudioBar, BookmarkButton, Option, OptionState, PillButton, SceneView, Txt } from './ui';
 
 const Media = (p: React.ComponentProps<typeof SceneView>) => <SceneView {...p} bleed />;
@@ -53,28 +53,6 @@ function SavePhrase({ phrase, postId }: { phrase: Phrase; postId: string }) {
   );
 }
 
-const FLAG = { spain: '🇪🇸', mexico: '🇲🇽' } as const;
-const VARIETY_NAME = { spain: 'Spain', mexico: 'Mexico' } as const;
-
-/** Tap-to-reveal "how the other variety says it" line, shown after answering. */
-function RegionalReveal({ regional }: { regional: RegionalNote }) {
-  const [open, setOpen] = useState(false);
-  const label = `${FLAG[regional.variety]} ${VARIETY_NAME[regional.variety]} says…`;
-  return (
-    <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" accessibilityLabel={label} style={s.regional}>
-      <Txt style={{ fontFamily: font.bold }}>{open ? label : `${label} (tap)`}</Txt>
-      {open && (
-        <>
-          <Txt style={{ fontFamily: font.bold, marginTop: 4 }}>
-            {regional.es}
-            {regional.en ? ` · ${regional.en}` : ''}
-          </Txt>
-          <Txt style={{ marginTop: 2, color: colors.muted }}>{regional.note}</Txt>
-        </>
-      )}
-    </Pressable>
-  );
-}
 
 function QuizBlock({ post, onGuestGate, hidden, onAnswered }: { post: Quiz; onGuestGate: () => void; hidden?: boolean; onAnswered?: () => void }) {
   const { done, locked, report } = useAnswer(post, onGuestGate);
@@ -119,7 +97,6 @@ function QuizBlock({ post, onGuestGate, hidden, onAnswered }: { post: Quiz; onGu
               )}
               <Txt style={{ marginTop: 4, lineHeight: 22 }}>{post.explanation}</Txt>
               {post.phrase && <SavePhrase phrase={post.phrase} postId={post.id} />}
-              {post.regional && <RegionalReveal regional={post.regional} />}
             </View>
           )}
         </>
@@ -437,7 +414,6 @@ const s = StyleSheet.create({
   title: { fontFamily: font.black, fontSize: 24, marginTop: 12 },
   cloze: { fontFamily: font.black, fontSize: 24, marginTop: 12, color: colors.blue },
   why: { color: colors.muted, fontSize: 13, marginBottom: 6 },
-  regional: { marginTop: 12, padding: 10, borderRadius: radius.inner, backgroundColor: colors.card ?? '#fff' },
   feedback: { borderRadius: radius.inner, padding: 14, marginTop: 14 },
   fbHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   fbTitle: { fontFamily: font.black, fontSize: 22 },
