@@ -31,6 +31,18 @@ interface PostBase {
   concepts: string[];
   /** Restrict to one Spanish variety; omitted = both. */
   variety?: Variety;
+  /** Why the feed is showing this post (set by buildFeed), e.g. "You missed 'tengo' earlier". */
+  why?: string;
+}
+
+/** How the other Spanish variety says the same thing. */
+export interface RegionalNote {
+  /** The variety that uses `es`. */
+  variety: Variety;
+  es: string;
+  en?: string;
+  /** One-line difference in meaning or tone. */
+  note: string;
 }
 
 interface QuizFields {
@@ -39,6 +51,7 @@ interface QuizFields {
   answer: number;
   explanation: string;
   phrase?: Phrase;
+  regional?: RegionalNote;
 }
 
 export interface ConversationPost extends PostBase, QuizFields {

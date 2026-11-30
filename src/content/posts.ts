@@ -159,6 +159,7 @@ export const SEED_POSTS: Post[] = [
     question: 'What does she ask about?', options: ['The platform being on the left', 'The price of the ticket', 'The train time'], answer: 0,
     explanation: '"El andén" is the platform and "a la izquierda" means "on the left".',
     phrase: { es: 'A la izquierda', en: 'To the left' },
+    regional: { variety: 'spain', es: 'el billete', en: 'the ticket', note: 'Spain says "billete" for transport tickets; "boleto" is the Latin American word (in Spain it mostly means a lottery ticket).' },
   },
   {
     id: 'cloze-cancion', type: 'cloze', level: 'A2', topic: 'music', concepts: ['me-gusta-cantar', 'la-cancion'],
@@ -223,6 +224,7 @@ export const SEED_POSTS: Post[] = [
     question: 'What does "No pasa nada" mean?', options: ["It's no problem", 'Nothing is happening', "Don't go"], answer: 0,
     explanation: '"No pasa nada" is a relaxed "no worries". "Vale" is the very Spanish way to say OK.',
     phrase: { es: 'No pasa nada', en: 'No worries' },
+    regional: { variety: 'mexico', es: '¡Órale!', en: 'Okay! / Sure!', note: 'Mexicans say "órale" or "sale" where Spain says "vale"; órale is also livelier and can express surprise.' },
   },
   {
     id: 'meme-cola', type: 'meme', level: 'B1', topic: 'travel', concepts: ['hacer-cola'],
@@ -265,5 +267,23 @@ export const SEED_POSTS: Post[] = [
     id: 'order-ojala', type: 'order', level: 'B2', topic: 'everyday', concepts: ['ojala'],
     prompt: 'I hope you get better soon.', words: ['Ojalá', 'que', 'te', 'mejores', 'pronto'], extra: ['mejoras'],
     scene: { bg: S.teal, chars: ['🤞'] },
+  },
+  {
+    id: 'conv-carro', type: 'conversation', level: 'A2', topic: 'travel', variety: 'mexico', concepts: ['el-carro'],
+    scene: talk(S.sky, ['¿Cómo llegaste?', 'En mi carro. Lo estacioné afuera.'], '🚗'),
+    audio: '¿Cómo llegaste? En mi carro. Lo estacioné afuera.',
+    question: 'How did he get there?', options: ['By car', 'By bus', 'On foot'], answer: 0,
+    explanation: 'In Mexico "el carro" (or "el auto") is the everyday word for a car.',
+    phrase: { es: 'En mi carro', en: 'In my car' },
+    regional: { variety: 'spain', es: 'el coche', en: 'the car', note: 'Same thing: Spain says "coche"; in Mexico "coche" is more often a baby stroller.' },
+  },
+  {
+    id: 'conv-ordenador', type: 'conversation', level: 'B1', topic: 'everyday', variety: 'spain', concepts: ['el-ordenador'],
+    scene: talk(S.lilac, ['¿Me prestas tu ordenador?', 'Claro, está en mi mochila.'], '💻'),
+    audio: '¿Me prestas tu ordenador? Claro, está en mi mochila.',
+    question: 'What does she ask to borrow?', options: ['A computer', 'A phone', 'A backpack'], answer: 0,
+    explanation: 'In Spain a computer is "un ordenador" (from French "ordinateur").',
+    phrase: { es: 'Mi ordenador', en: 'My computer' },
+    regional: { variety: 'mexico', es: 'la computadora', en: 'the computer', note: 'Same thing: Latin America says "computadora" (or "compu" casually); "ordenador" sounds distinctly Spanish.' },
   },
 ];
