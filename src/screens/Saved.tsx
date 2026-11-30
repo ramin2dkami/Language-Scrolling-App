@@ -2,6 +2,7 @@ import React from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { colors, font } from '../theme';
 import { Card, PillButton, Txt } from '../components/ui';
+import { Icon } from '../components/Icon';
 import { useStore } from '../state/store';
 import { speak } from '../lib/speech';
 import { SavedPhrase } from '../state/types';
@@ -13,12 +14,19 @@ export function Saved({ onPractice }: { onPractice: (p: SavedPhrase) => void }) 
     <FlatList
       data={saved}
       keyExtractor={(p) => p.id}
-      contentContainerStyle={{ padding: 14 }}
-      ListHeaderComponent={<Txt style={s.h1}>Saved phrases</Txt>}
+      style={{ backgroundColor: colors.ground }}
+      contentContainerStyle={{ padding: 14, paddingBottom: 28 }}
+      ListHeaderComponent={
+        <View style={{ marginBottom: 14, marginTop: 4, paddingHorizontal: 2 }}>
+          <Txt style={s.h1} accessibilityRole="header">Saved phrases</Txt>
+          {saved.length > 0 && <Txt style={{ color: colors.muted }}>{saved.length} to practice. Tap Practice to be quizzed on one.</Txt>}
+        </View>
+      }
       ListEmptyComponent={
-        <View style={{ alignItems: 'center', padding: 30 }}>
-          <Txt style={{ fontSize: 54 }}>🔖</Txt>
-          <Txt style={{ textAlign: 'center', color: colors.muted, marginTop: 8 }}>Nothing saved yet. Tap “Save phrase” on any post and it shows up here for practice.</Txt>
+        <View style={s.empty}>
+          <View style={s.emptyIcon}><Icon name="bookmark" size={34} color="#fff" /></View>
+          <Txt style={{ fontFamily: font.black, fontSize: 22, lineHeight: 27, marginTop: 16 }}>No saved phrases yet</Txt>
+          <Txt style={{ textAlign: 'center', color: colors.muted, marginTop: 6 }}>Tap the bookmark on any post and the phrase shows up here for practice.</Txt>
         </View>
       }
       renderItem={({ item }) => {
@@ -30,8 +38,8 @@ export function Saved({ onPractice }: { onPractice: (p: SavedPhrase) => void }) 
               <Txt style={s.es}>{item.es}</Txt>
               <Txt style={{ color: colors.muted }}>{item.en}</Txt>
             </View>
-            <Pressable onPress={() => toggleSavePhrase(item)} accessibilityLabel="Remove" hitSlop={10}>
-              <Txt style={{ fontSize: 22 }}>🔖</Txt>
+            <Pressable onPress={() => toggleSavePhrase(item)} accessibilityRole="button" accessibilityLabel={`Remove ${item.es}`} hitSlop={10} style={s.rm}>
+              <Icon name="bookmark" size={26} color={colors.cobalt} filled />
             </Pressable>
           </View>
           <View style={s.journey}>
@@ -44,9 +52,9 @@ export function Saved({ onPractice }: { onPractice: (p: SavedPhrase) => void }) 
             )}
             {j.mastered && <Txt style={s.badge}>★ Mastered</Txt>}
           </View>
-          <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
-            <PillButton label="▶ Listen" onPress={() => speak(item.es.replace('…', ''), variety)} style={{ borderColor: colors.line, paddingVertical: 8 }} textStyle={{ fontSize: 16 }} />
-            <PillButton label="Practice phrase" onPress={() => onPractice(item)} style={{ backgroundColor: colors.blueSoft, paddingVertical: 8 }} textStyle={{ fontSize: 16 }} />
+          <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
+            <PillButton label="Listen" icon="speaker" onPress={() => speak(item.es.replace('…', ''), variety)} style={{ minHeight: 44, paddingVertical: 8 }} textStyle={{ fontSize: 16 }} />
+            <PillButton filled label="Practice" onPress={() => onPractice(item)} style={{ minHeight: 44, paddingVertical: 8 }} textStyle={{ fontSize: 16 }} />
           </View>
         </Card>
         );
@@ -56,8 +64,11 @@ export function Saved({ onPractice }: { onPractice: (p: SavedPhrase) => void }) 
 }
 
 const s = StyleSheet.create({
-  h1: { fontFamily: font.black, fontSize: 30, marginBottom: 12, marginTop: 4, paddingHorizontal: 4 },
-  es: { fontFamily: font.black, fontSize: 22 },
+  h1: { fontFamily: font.black, fontSize: 34, lineHeight: 38, letterSpacing: -0.8 },
+  es: { fontFamily: font.black, fontSize: 24, lineHeight: 28, letterSpacing: -0.3 },
+  rm: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -8, marginTop: -8 },
+  empty: { alignItems: 'center', padding: 30, paddingTop: 50 },
+  emptyIcon: { width: 76, height: 76, borderRadius: 24, backgroundColor: colors.cobalt, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-6deg' }] },
   journey: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8 },
   jText: { fontSize: 13, color: colors.muted },
   badge: { fontSize: 12, fontFamily: font.black, color: colors.green, backgroundColor: colors.greenSoft, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 10, overflow: 'hidden' },
