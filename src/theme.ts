@@ -3,6 +3,7 @@ export const colors = {
   blueDark: '#082FA8',
   blueSoft: '#E4ECFF',
   page: '#EFEAE7',
+  gutter: '#E0D8D3',
   surface: '#FBFAF9',
   card: '#FFFFFF',
   text: '#101436',

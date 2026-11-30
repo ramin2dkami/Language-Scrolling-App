@@ -387,7 +387,7 @@ export function PostCard({ post, onGuestGate }: PostProps) {
 }
 
 const s = StyleSheet.create({
-  post: { backgroundColor: '#fff', borderBottomWidth: 8, borderBottomColor: colors.page, paddingBottom: 18 },
+  post: { backgroundColor: '#fff', borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.line, marginBottom: 20, paddingBottom: 18 },
   postHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingTop: 14, paddingBottom: 10 },
   ring: { width: 38, height: 38, borderRadius: 19, borderWidth: 2.5, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
   handle: { fontFamily: font.black, fontSize: 15, lineHeight: 18 },

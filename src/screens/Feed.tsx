@@ -42,6 +42,7 @@ export function Feed({ onGuestGate }: { onGuestGate: () => void }) {
 
   return (
     <FlatList
+      style={{ backgroundColor: colors.gutter }}
       data={posts}
       keyExtractor={(p) => p.id}
       key={focus ?? 'all'}
@@ -100,7 +101,7 @@ function Stories({ focus, onPick }: { focus: Topic | null; onPick: (t: Topic | n
 }
 
 const s = StyleSheet.create({
-  storiesWrap: { borderBottomWidth: 8, borderBottomColor: colors.page, flexGrow: 0 },
+  storiesWrap: { backgroundColor: '#fff', borderBottomWidth: 1, borderColor: colors.line, marginBottom: 20, flexGrow: 0 },
   stories: { paddingHorizontal: 12, paddingVertical: 12, gap: 14 },
   story: { alignItems: 'center', width: 70 },
   storyRing: { width: 68, height: 68, borderRadius: 34, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
