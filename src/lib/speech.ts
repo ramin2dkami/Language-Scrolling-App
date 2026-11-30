@@ -1,7 +1,7 @@
 import * as Speech from 'expo-speech';
 import { createAudioPlayer, AudioPlayer } from 'expo-audio';
 import { Variety } from '../types';
-import { CLIPS } from './clips';
+import { CLIPS, ClipKey } from './clips';
 
 let player: AudioPlayer | null = null;
 let sub: { remove: () => void } | null = null;
@@ -17,8 +17,15 @@ function stopClip() {
 }
 
 /** Play the pre-generated neural clip if we have one. Returns false if not. */
-function playClip(text: string, variety: Variety, done: () => void): boolean {
-  const src = CLIPS[variety]?.[text.trim()] ?? CLIPS[variety === 'spain' ? 'mexico' : 'spain']?.[text.trim()];
+function playClip(text: string, variety: Variety, done: () => void, gender: 'f' | 'm' = 'f'): boolean {
+  const t = text.trim();
+  const other: Variety = variety === 'spain' ? 'mexico' : 'spain';
+  // Prefer the requested voice, then the same variety's other voice, then the other variety.
+  const src =
+    (gender === 'm' ? CLIPS[`${variety}-m` as ClipKey]?.[t] : undefined) ??
+    CLIPS[variety]?.[t] ??
+    (gender === 'm' ? CLIPS[`${other}-m` as ClipKey]?.[t] : undefined) ??
+    CLIPS[other]?.[t];
   if (!src) return false;
   try {
     stopClip();
@@ -83,7 +90,7 @@ async function bestVoice(variety: Variety): Promise<string | null> {
   return picked[variety] ?? null;
 }
 
-export async function speak(text: string, variety: Variety, onDone?: () => void) {
+export async function speak(text: string, variety: Variety, onDone?: () => void, gender: 'f' | 'm' = 'f') {
   Speech.stop();
   stopClip();
   current = text;
@@ -91,7 +98,7 @@ export async function speak(text: string, variety: Variety, onDone?: () => void)
     if (current === text) current = null;
     onDone?.();
   };
-  if (playClip(text, variety, done)) return;
+  if (playClip(text, variety, done, gender)) return;
   try {
     const voice = await bestVoice(variety);
     if (current !== text) return done();

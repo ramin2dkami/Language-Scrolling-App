@@ -208,7 +208,7 @@ export const SEED_POSTS: Post[] = [
     phrase: { es: 'Siga derecho', en: 'Keep going straight' },
   },
   {
-    id: 'conv-concierto', speaker: { name: 'Diego', region: 'mexico' }, type: 'conversation', level: 'B1', topic: 'music', concepts: ['el-concierto', 'a-poco'],
+    id: 'conv-concierto', speaker: { name: 'Diego', gender: 'm', region: 'mexico' }, type: 'conversation', level: 'B1', topic: 'music', concepts: ['el-concierto', 'a-poco'],
     scene: talk(S.lilac, ['Conseguí boletos para el concierto del sábado.', '¿A poco? ¡Qué padre!'], '🎸'),
     audio: 'Conseguí boletos para el concierto del sábado. ¿A poco? ¡Qué padre!',
     variety: 'mexico',
@@ -283,7 +283,7 @@ export const SEED_POSTS: Post[] = [
     phrase: { es: 'Mi ordenador', en: 'My computer' },
   },
   {
-    id: 'conv-billete', speaker: { name: 'Javier', region: 'spain' }, type: 'conversation', level: 'A2', topic: 'travel', variety: 'spain', concepts: ['el-billete', 'a-la-izquierda'],
+    id: 'conv-billete', speaker: { name: 'Javier', gender: 'm', region: 'spain' }, type: 'conversation', level: 'A2', topic: 'travel', variety: 'spain', concepts: ['el-billete', 'a-la-izquierda'],
     scene: { bg: S.sky, chars: ['🧑🏽‍✈️', GIRL], bubbles: ['Su billete, por favor.', 'Aquí tiene. ¿El andén está a la izquierda?'], prop: '🎫' },
     audio: 'Su billete, por favor. Aquí tiene. ¿El andén está a la izquierda?',
     question: 'What does she ask about?', options: ['The platform being on the left', 'The price of the ticket', 'The train time'], answer: 0,
@@ -291,7 +291,7 @@ export const SEED_POSTS: Post[] = [
     phrase: { es: 'A la izquierda', en: 'To the left' },
   },
   {
-    id: 'conv-orale', speaker: { name: 'Diego', region: 'mexico' }, type: 'conversation', level: 'B1', topic: 'everyday', variety: 'mexico', concepts: ['sale', 'no-pasa-nada'],
+    id: 'conv-orale', speaker: { name: 'Diego', gender: 'm', region: 'mexico' }, type: 'conversation', level: 'B1', topic: 'everyday', variety: 'mexico', concepts: ['sale', 'no-pasa-nada'],
     scene: talk(S.gold, ['Perdona, llego tarde.', 'No pasa nada. ¡Órale, empecemos!']),
     audio: 'Perdona, llego tarde. No pasa nada. ¡Órale, empecemos!',
     question: 'What does "No pasa nada" mean?', options: ["It's no problem", 'Nothing is happening', "Don't go"], answer: 0,
