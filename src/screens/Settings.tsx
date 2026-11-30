@@ -8,15 +8,13 @@ import { useStore } from '../state/store';
 /** Every configuration option lives here: feed preferences, account actions and data. */
 export function Settings({ onAuth }: { onAuth: () => void }) {
   const store = useStore();
-  const [saved, setSaved] = React.useState(false);
   return (
     <ScrollView contentContainerStyle={{ padding: 14 }}>
       <Txt style={s.h1}>Settings</Txt>
       <Card>
         <Txt style={s.h2}>Feed preferences</Txt>
         <Txt style={{ color: colors.muted, marginBottom: 8 }}>Choose your Spanish, your level and what you like to see.</Txt>
-        <PreferencesForm embedded onDone={() => setSaved(true)} />
-        {saved && <Txt style={{ color: colors.green, fontFamily: font.bold, marginTop: 8 }}>✓ Saved. Your feed will update.</Txt>}
+        <PreferencesForm embedded onDone={() => {}} />
       </Card>
       <Card>
         <Txt style={s.h2}>Account</Txt>

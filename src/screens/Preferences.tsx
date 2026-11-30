@@ -20,10 +20,19 @@ export function Preferences({ onDone, first }: { onDone: () => void; first?: boo
 /** The preference fields on their own, so Settings can embed them in its own scroll view. */
 export function PreferencesForm({ onDone, first, embedded }: { onDone: () => void; first?: boolean; embedded?: boolean }) {
   const store = useStore();
-  const [variety, setVariety] = useState<Variety>(store.variety);
-  const [level, setLevel] = useState<Level>(store.level);
-  const [topics, setTopics] = useState<Topic[]>(store.topics);
-  const toggle = (t: Topic) => setTopics((x) => (x.includes(t) ? x.filter((y) => y !== t) : [...x, t]));
+  const [local, setLocal] = useState({ variety: store.variety, level: store.level, topics: store.topics });
+  // Embedded (Settings): the store is the source of truth and every tap saves immediately.
+  // Onboarding: edits stay local until "Show my feed".
+  const { variety, level, topics } = embedded ? { variety: store.variety, level: store.level, topics: store.topics } : local;
+  const change = (patch: Partial<{ variety: Variety; level: Level; topics: Topic[] }>) => {
+    const next = { variety, level, topics, ...patch };
+    if (!next.topics.length) return; // always keep at least one topic so the feed never runs dry
+    if (embedded) store.savePreferences(next);
+    else setLocal(next);
+  };
+  const setVariety = (v: Variety) => change({ variety: v });
+  const setLevel = (l: Level) => change({ level: l });
+  const toggle = (t: Topic) => change({ topics: topics.includes(t) ? topics.filter((y) => y !== t) : [...topics, t] });
   return (
     <View>
       {!embedded && <Txt style={s.h1}>{first ? 'Set up your feed' : 'Feed settings'}</Txt>}
@@ -51,7 +60,9 @@ export function PreferencesForm({ onDone, first, embedded }: { onDone: () => voi
       {!embedded && <View style={{ marginTop: 18 }}>
         <SceneView scene={{ bg: colors.yellow, chars: ['📻', '🎧'] }} height={110} />
       </View>}
-      <PillButton filled label={first ? "Show my feed" : "Save feed settings"} onPress={() => { store.savePreferences({ variety, level, topics: topics.length ? topics : ['everyday'] }); onDone(); }} style={{ marginTop: 16 }} />
+      {embedded
+        ? <Txt style={{ color: colors.muted, marginTop: 12 }}>Changes save automatically. Keep at least one topic selected.</Txt>
+        : <PillButton filled label="Show my feed" onPress={() => { store.savePreferences({ variety, level, topics }, true); onDone(); }} style={{ marginTop: 16 }} />}
     </View>
   );
 }

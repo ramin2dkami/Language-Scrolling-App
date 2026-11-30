@@ -9,7 +9,7 @@ const KEY = 'language-scroll/state/v1';
 interface Store extends AppState {
   ready: boolean;
   guestLocked: boolean;
-  savePreferences: (p: { variety: Variety; level: Level; topics: Topic[] }) => void;
+  savePreferences: (p: { variety: Variety; level: Level; topics: Topic[] }, completeOnboarding?: boolean) => void;
   setLevel: (l: Level) => void;
   setVariety: (v: Variety) => void;
   recordAttempt: (a: Omit<Attempt, 'at' | 'level'>) => void;
@@ -52,8 +52,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       ...state,
       ready,
       guestLocked: !state.user && state.guestAnswers >= GUEST_FREE_ANSWERS,
-      savePreferences: (p) =>
-        update((s) => ({ ...s, ...p, onboarded: true, levelChangedAt: p.level !== s.level ? Date.now() : s.levelChangedAt })),
+      savePreferences: (p, completeOnboarding) =>
+        update((s) => ({ ...s, ...p, onboarded: completeOnboarding ? true : s.onboarded, levelChangedAt: p.level !== s.level ? Date.now() : s.levelChangedAt })),
       setLevel: (level) => update((s) => ({ ...s, level, levelChangedAt: Date.now() })),
       setVariety: (variety) => update((s) => ({ ...s, variety })),
       recordAttempt: (a) =>
