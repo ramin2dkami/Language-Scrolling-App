@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Nunito_600SemiBold, Nunito_800ExtraBold, Nunito_900Black, useFonts } from '@expo-google-fonts/nunito';
+import { BricolageGrotesque_500Medium, BricolageGrotesque_700Bold, BricolageGrotesque_800ExtraBold, useFonts } from '@expo-google-fonts/bricolage-grotesque';
 import { StoreProvider, useStore } from './src/state/store';
 import { Header, Tab, TabBar } from './src/components/Chrome';
 import { Preferences } from './src/screens/Preferences';
@@ -26,7 +26,7 @@ function Shell() {
   // Signing up from the guest gate: close the sign-up overlay; onboarding shows next.
   useEffect(() => { if (overlay === 'auth' && store.user) setOverlay(null); }, [overlay, store.user]);
 
-  if (!store.ready) return <View style={s.center}><ActivityIndicator color={colors.blue} /></View>;
+  if (!store.ready) return <View style={s.center}><ActivityIndicator color={colors.cobalt} /></View>;
 
   // 1) Welcome / sign up  2) onboarding right after a new account  3) the app
   const welcome = !store.welcomed;
@@ -45,23 +45,23 @@ function Shell() {
 
   const chrome = !welcome && !onboarding;
   return (
-    <View style={[s.screen, { paddingTop: insets.top }]}>
-      <Header onOpenSettings={() => { setOverlay(null); setTab('settings'); }} hidePill={!chrome} />
+    <View style={[s.screen, { paddingTop: insets.top }, welcome && { backgroundColor: colors.cobalt }]}>
+      <StatusBar style={welcome ? 'light' : 'dark'} />
+      {chrome && <Header onOpenSettings={() => { setOverlay(null); setTab('settings'); }} />}
       <View style={s.sheet}>{body}</View>
       {chrome && <TabBar tab={tab} onChange={(t) => { setOverlay(null); setTab(t); }} />}
-      <View style={{ height: insets.bottom, backgroundColor: '#fff' }} />
+      <View style={{ height: insets.bottom, backgroundColor: welcome ? colors.paper : colors.paper }} />
     </View>
   );
 }
 
 export default function App() {
-  const [loaded] = useFonts({ Nunito_600SemiBold, Nunito_800ExtraBold, Nunito_900Black });
+  const [loaded] = useFonts({ BricolageGrotesque_500Medium, BricolageGrotesque_700Bold, BricolageGrotesque_800ExtraBold });
   return (
     <SafeAreaProvider>
-      <StatusBar style="light" />
       <View style={s.page}>
         <View style={s.phone}>
-          {loaded ? <StoreProvider><Shell /></StoreProvider> : <View style={s.center}><ActivityIndicator color={colors.blue} /></View>}
+          {loaded ? <StoreProvider><Shell /></StoreProvider> : <View style={s.center}><ActivityIndicator color={colors.cobalt} /></View>}
         </View>
       </View>
     </SafeAreaProvider>
@@ -69,9 +69,9 @@ export default function App() {
 }
 
 const s = StyleSheet.create({
-  page: { flex: 1, backgroundColor: Platform.OS === 'web' ? colors.page : colors.blue, alignItems: 'center' },
-  phone: { flex: 1, width: '100%', maxWidth: 480, backgroundColor: colors.blue, overflow: 'hidden' },
-  screen: { flex: 1, backgroundColor: colors.blue },
-  sheet: { flex: 1, backgroundColor: '#fff', overflow: 'hidden' },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
+  page: { flex: 1, backgroundColor: Platform.OS === 'web' ? colors.ground : colors.paper, alignItems: 'center' },
+  phone: { flex: 1, width: '100%', maxWidth: 480, backgroundColor: colors.paper, overflow: 'hidden' },
+  screen: { flex: 1, backgroundColor: colors.paper },
+  sheet: { flex: 1, backgroundColor: colors.paper, overflow: 'hidden' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.paper },
 });

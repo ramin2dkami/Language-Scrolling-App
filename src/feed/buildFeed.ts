@@ -53,6 +53,7 @@ export function makeReviewPost(conceptId: string, variety: Variety, nonce: numbe
     answer: options.indexOf(entry.en),
     explanation: `"${entry.es}" means "${entry.en}". You missed this one recently, so it came back.`,
     phrase: { es: entry.es, en: entry.en },
+    why: `You missed "${entry.es.replace('…', '')}" earlier`,
   };
 }
 
@@ -67,7 +68,7 @@ export async function buildFeedPage(opts: FeedOptions, page: number, source: Con
   const out: Post[] = [];
   const weak = [...opts.weak];
   posts.forEach((p, i) => {
-    out.push({ ...p, id: `${p.id}~${page}` });
+    out.push({ ...p, id: `${p.id}~${page}`, why: p.level === opts.level && p.type !== 'lesson' ? `Matches your ${opts.level} level` : undefined });
     if ((i + 1) % 4 === 0 && weak.length) {
       const r = makeReviewPost(weak.shift()!, opts.variety, page * 100 + i);
       if (r) out.push(r);
