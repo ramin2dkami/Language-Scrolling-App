@@ -2,7 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BricolageGrotesque_500Medium, BricolageGrotesque_700Bold, BricolageGrotesque_800ExtraBold, useFonts } from '@expo-google-fonts/bricolage-grotesque';
+import { BricolageGrotesque_700Bold } from '@expo-google-fonts/bricolage-grotesque';
+import { DMSans_400Regular, DMSans_500Medium } from '@expo-google-fonts/dm-sans';
+import { useFonts } from 'expo-font';
 import { StoreProvider, useStore } from './src/state/store';
 import { Header, Tab, TabBar } from './src/components/Chrome';
 import { Preferences } from './src/screens/Preferences';
@@ -45,8 +47,8 @@ function Shell() {
 
   const chrome = !welcome && !onboarding;
   return (
-    <View style={[s.screen, { paddingTop: insets.top }, welcome && { backgroundColor: colors.cobalt }]}>
-      <StatusBar style={welcome ? 'light' : 'dark'} />
+    <View style={[s.screen, { paddingTop: insets.top }, { backgroundColor: onboarding ? colors.paper : colors.cobalt }]}>
+      <StatusBar style={onboarding ? 'dark' : 'light'} />
       {chrome && <Header onOpenSettings={() => setOverlay('settings')} />}
       <View style={s.sheet}>{body}</View>
       {chrome && <TabBar tab={tab} onChange={(t) => { setOverlay(null); setTab(t); }} />}
@@ -56,7 +58,7 @@ function Shell() {
 }
 
 export default function App() {
-  const [loaded] = useFonts({ BricolageGrotesque_500Medium, BricolageGrotesque_700Bold, BricolageGrotesque_800ExtraBold });
+  const [loaded] = useFonts({ BricolageGrotesque_700Bold, DMSans_400Regular, DMSans_500Medium });
   return (
     <SafeAreaProvider>
       <View style={s.page}>

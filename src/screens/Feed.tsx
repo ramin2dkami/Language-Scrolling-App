@@ -41,8 +41,12 @@ export function Feed({ onGuestGate }: { onGuestGate: () => void }) {
   const avg = averageScore(currentAttempts(store.attempts, store.levelChangedAt));
 
   return (
+    <View style={{ flex: 1, backgroundColor: colors.ground }}>
+      {/* Stories stay fixed under the header while the posts scroll. */}
+      <Stories focus={focus} onPick={setFocus} />
     <FlatList
-      style={{ backgroundColor: colors.ground }}
+      style={{ flex: 1 }}
+      contentContainerStyle={{ paddingTop: 10 }}
       data={posts}
       keyExtractor={(p) => p.id}
       key={focus ?? 'all'}
@@ -51,17 +55,16 @@ export function Feed({ onGuestGate }: { onGuestGate: () => void }) {
       onEndReachedThreshold={1.5}
       ListHeaderComponent={
         <View>
-          <Stories focus={focus} onPick={setFocus} />
           {nudge && !dismissed && (
             <View style={s.nudge}>
               <View style={s.nudgeHead}>
                 <Icon name="trophy" size={22} color="#fff" />
-                <Txt style={{ fontFamily: font.black, fontSize: 20, color: '#fff' }}>Ready for {nudge.next}?</Txt>
+                <Txt style={{ fontFamily: font.black, fontSize: 14, color: '#fff' }}>Ready for {nudge.next}?</Txt>
               </View>
-              <Txt style={{ marginTop: 4, color: '#fff' }}>You're averaging {nudge.avg}% on comprehension posts at {store.level}. Time to level up!</Txt>
+              <Txt style={{ marginTop: 4, color: '#fff', fontSize: 12, lineHeight: 17 }}>You're averaging {nudge.avg}% on comprehension posts at {store.level}. Time to level up!</Txt>
               <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
-                <PillButton tone="light" label={`Move up to ${nudge.next}`} onPress={() => store.setLevel(nudge.next)} style={{ minHeight: 44, paddingVertical: 8 }} textStyle={{ fontSize: 16 }} />
-                <PillButton label="Not yet" onPress={() => setDismissed(true)} style={{ minHeight: 44, paddingVertical: 8, borderColor: '#fff', backgroundColor: 'transparent' }} textStyle={{ fontSize: 16, color: '#fff' }} />
+                <PillButton tone="light" label={`Move up to ${nudge.next}`} onPress={() => store.setLevel(nudge.next)} style={{ minHeight: 40, paddingVertical: 6 }} textStyle={{ fontSize: 12 }} />
+                <PillButton label="Not yet" onPress={() => setDismissed(true)} style={{ minHeight: 40, paddingVertical: 6, borderColor: '#fff', backgroundColor: 'transparent' }} textStyle={{ fontSize: 12, color: '#fff' }} />
               </View>
             </View>
           )}
@@ -72,6 +75,7 @@ export function Feed({ onGuestGate }: { onGuestGate: () => void }) {
       }
       ListFooterComponent={<ActivityIndicator color={colors.cobalt} style={{ marginVertical: 20 }} />}
     />
+    </View>
   );
 }
 
@@ -81,7 +85,7 @@ const STORIES: { id: Topic | null; label: string; emoji: string; tone: string }[
   ...TOPICS.map((t, i) => ({ id: t.id as Topic, label: t.label.replace('Everyday life', 'Everyday'), emoji: t.emoji, tone: [colors.tomato, colors.sun, colors.mint, colors.pink][i] })),
 ];
 
-/** Instagram-style stories row: tap a circle to focus the feed on one topic. */
+/** Stories row: tap a circle to focus the feed on one topic. */
 function Stories({ focus, onPick }: { focus: Topic | null; onPick: (t: Topic | null) => void }) {
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.stories} style={s.storiesWrap}>
@@ -89,10 +93,10 @@ function Stories({ focus, onPick }: { focus: Topic | null; onPick: (t: Topic | n
         const active = focus === st.id;
         return (
           <Pressable key={st.label} onPress={() => onPick(st.id)} accessibilityRole="button" accessibilityState={{ selected: active }} accessibilityLabel={`${st.label} stories`} style={s.story}>
-            <View style={[s.storyRing, { borderColor: active ? colors.ink : st.tone }]}>
-              <View style={[s.storyInner, { backgroundColor: st.tone }]}><Text style={{ fontSize: 26 }}>{st.emoji}</Text></View>
+            <View style={[s.storyRing, active && { borderColor: colors.cobalt, backgroundColor: colors.cobaltSoft }]}>
+              <Text style={{ fontSize: 22 }}>{st.emoji}</Text>
             </View>
-            <Txt style={[s.storyLabel, active && { fontFamily: font.black }]}>{st.label}</Txt>
+            <Txt style={[s.storyLabel, active && { color: colors.ink, fontFamily: font.bold }]}>{st.label}</Txt>
           </Pressable>
         );
       })}
@@ -101,13 +105,12 @@ function Stories({ focus, onPick }: { focus: Topic | null; onPick: (t: Topic | n
 }
 
 const s = StyleSheet.create({
-  storiesWrap: { backgroundColor: colors.paper, borderBottomWidth: 1, borderColor: colors.line, marginBottom: 20, flexGrow: 0 },
-  stories: { paddingHorizontal: 12, paddingVertical: 12, gap: 14 },
-  story: { alignItems: 'center', width: 70 },
-  storyRing: { width: 68, height: 68, borderRadius: 34, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
-  storyInner: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
-  storyLabel: { fontSize: 12, lineHeight: 16, marginTop: 5, fontFamily: font.bold },
-  nudge: { marginHorizontal: 14, marginBottom: 20, backgroundColor: colors.cobalt, borderRadius: 22, padding: 16 },
+  storiesWrap: { backgroundColor: colors.paper, borderBottomWidth: 1, borderColor: colors.line, flexGrow: 0, flexShrink: 0 },
+  stories: { paddingHorizontal: 14, paddingVertical: 12, gap: 10 },
+  story: { alignItems: 'center', width: 58 },
+  storyRing: { width: 54, height: 54, borderRadius: 27, borderWidth: 2.5, borderColor: '#D6DEFF', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.paper },
+  storyLabel: { fontSize: 12, lineHeight: 16, marginTop: 5, color: colors.muted },
+  nudge: { marginHorizontal: 14, marginBottom: 10, backgroundColor: colors.cobalt, borderRadius: 16, padding: 14 },
   nudgeHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  avg: { color: colors.muted, fontSize: 14, paddingHorizontal: 16, paddingBottom: 10, marginTop: -8 },
+  avg: { color: colors.muted, fontSize: 12, lineHeight: 17, paddingHorizontal: 14, paddingBottom: 10 },
 });
