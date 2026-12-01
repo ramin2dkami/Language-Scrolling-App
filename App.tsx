@@ -15,7 +15,7 @@ import { Settings } from './src/screens/Settings';
 import { SavedPhrase } from './src/state/types';
 import { colors } from './src/theme';
 
-type Overlay = null | 'settings' | 'auth' | { practice: SavedPhrase };
+type Overlay = null | 'auth' | { practice: SavedPhrase };
 
 function Shell() {
   const store = useStore();
@@ -36,18 +36,18 @@ function Shell() {
   let body: React.ReactNode;
   if (welcome) body = <Auth full onSkip={store.continueAsGuest} />;
   else if (onboarding) body = <Preferences first onDone={() => { setTab('feed'); setOverlay(null); }} />;
-  else if (overlay === 'settings') body = <Settings onDone={() => setOverlay(null)} />;
   else if (overlay === 'auth') body = <Auth onSkip={() => setOverlay(null)} />;
   else if (overlay && 'practice' in overlay) body = <Practice phrase={overlay.practice} onBack={() => setOverlay(null)} onGuestGate={gate} />;
   else if (tab === 'feed') body = <Feed onGuestGate={gate} />;
   else if (tab === 'saved') body = <Saved onPractice={(p) => setOverlay({ practice: p })} />;
-  else body = <Profile onAuth={gate} onSettings={() => setOverlay('settings')} />;
+  else if (tab === 'profile') body = <Profile onAuth={gate} />;
+  else body = <Settings onAuth={gate} />;
 
   const chrome = !welcome && !onboarding;
   return (
     <View style={[s.screen, { paddingTop: insets.top }, welcome && { backgroundColor: colors.cobalt }]}>
       <StatusBar style={welcome ? 'light' : 'dark'} />
-      {chrome && <Header onOpenSettings={() => setOverlay('settings')} />}
+      {chrome && <Header onOpenSettings={() => { setOverlay(null); setTab('settings'); }} />}
       <View style={s.sheet}>{body}</View>
       {chrome && <TabBar tab={tab} onChange={(t) => { setOverlay(null); setTab(t); }} />}
       <View style={{ height: insets.bottom, backgroundColor: welcome ? colors.paper : colors.paper }} />

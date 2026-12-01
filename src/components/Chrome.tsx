@@ -4,7 +4,7 @@ import { colors, font } from '../theme';
 import { useStore } from '../state/store';
 import { Icon, IconName } from './Icon';
 
-export type Tab = 'feed' | 'saved' | 'profile';
+export type Tab = 'feed' | 'saved' | 'profile' | 'settings';
 
 export function Header({ onOpenSettings, hidePill }: { onOpenSettings: () => void; hidePill?: boolean }) {
   const { variety, level } = useStore();
@@ -34,6 +34,7 @@ const TABS: Record<Tab, { icon: IconName; label: string }> = {
   feed: { icon: 'home', label: 'Feed' },
   saved: { icon: 'bookmark', label: 'Saved' },
   profile: { icon: 'user', label: 'Profile' },
+  settings: { icon: 'settings', label: 'Settings' },
 };
 
 export function TabBar({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void }) {

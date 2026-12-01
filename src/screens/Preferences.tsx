@@ -9,18 +9,36 @@ const LEVEL_HINT: Record<Level, string> = {
   A1: 'Total beginner', A2: 'Basics down', B1: 'Holding conversations', B2: 'Comfortable, polishing',
 };
 
-export function Preferences({ onDone, first }: { onDone: () => void; first?: boolean; onBack?: () => void }) {
-  const store = useStore();
-  const [variety, setVariety] = useState<Variety>(store.variety);
-  const [level, setLevel] = useState<Level>(store.level);
-  const [topics, setTopics] = useState<Topic[]>(store.topics);
-  const toggle = (t: Topic) => setTopics((x) => (x.includes(t) ? x.filter((y) => y !== t) : [...x, t]));
+export function Preferences({ onDone, first }: { onDone: () => void; first?: boolean }) {
   return (
     <ScrollView contentContainerStyle={s.body} style={{ backgroundColor: colors.paper }}>
-      <Txt style={s.h1} accessibilityRole="header">{first ? 'Set up your feed' : 'Feed settings'}</Txt>
+      <PreferencesForm onDone={onDone} first={first} />
+    </ScrollView>
+  );
+}
+
+/** The preference fields on their own, so Settings can embed them in its own scroll view. */
+export function PreferencesForm({ onDone, first, embedded }: { onDone: () => void; first?: boolean; embedded?: boolean }) {
+  const store = useStore();
+  const [local, setLocal] = useState({ variety: store.variety, level: store.level, topics: store.topics });
+  // Embedded (Settings): the store is the source of truth and every tap saves immediately.
+  // Onboarding: edits stay local until "Show my feed".
+  const { variety, level, topics } = embedded ? { variety: store.variety, level: store.level, topics: store.topics } : local;
+  const change = (patch: Partial<{ variety: Variety; level: Level; topics: Topic[] }>) => {
+    const next = { variety, level, topics, ...patch };
+    if (!next.topics.length) return; // always keep at least one topic so the feed never runs dry
+    if (embedded) store.savePreferences(next);
+    else setLocal(next);
+  };
+  const setVariety = (v: Variety) => change({ variety: v });
+  const setLevel = (l: Level) => change({ level: l });
+  const toggle = (t: Topic) => change({ topics: topics.includes(t) ? topics.filter((y) => y !== t) : [...topics, t] });
+  return (
+    <View>
+      {!embedded && <Txt style={s.h1} accessibilityRole="header">{first ? 'Set up your feed' : 'Feed settings'}</Txt>}
       {first && <Txt style={{ color: colors.muted, marginTop: 4 }}>Pick your Spanish, your level and what you like. You can change all of this later in Settings.</Txt>}
 
-      <Txt style={s.h2}>Which Spanish?</Txt>
+      <Txt style={[s.h2, embedded && { marginTop: 4 }]}>Which Spanish?</Txt>
       <View style={s.row}>
         {([['mexico', '🇲🇽', 'Mexico'], ['spain', '🇪🇸', 'Spain']] as const).map(([id, flag, label]) => {
           const on = variety === id;
@@ -59,8 +77,10 @@ export function Preferences({ onDone, first }: { onDone: () => void; first?: boo
         ))}
       </View>
 
-      <PillButton filled label={first ? 'Show my feed' : 'Save changes'} onPress={() => { store.savePreferences({ variety, level, topics: topics.length ? topics : ['everyday'] }); onDone(); }} style={{ marginTop: 28 }} />
-    </ScrollView>
+      {embedded
+        ? <Txt style={s.note}>Changes save automatically. Keep at least one topic selected.</Txt>
+        : <PillButton filled label="Show my feed" onPress={() => { store.savePreferences({ variety, level, topics }, true); onDone(); }} style={{ marginTop: 28 }} />}
+    </View>
   );
 }
 

@@ -9,7 +9,7 @@ import { vocabById } from '../content/vocab';
 import { LEVELS } from '../types';
 import { GUEST_FREE_ANSWERS } from '../state/types';
 
-export function Profile({ onAuth, onSettings }: { onAuth: () => void; onSettings: () => void }) {
+export function Profile({ onAuth }: { onAuth: () => void }) {
   const s = useStore();
   const mine = currentAttempts(s.attempts, s.levelChangedAt);
   const avg = averageScore(mine);
@@ -25,6 +25,7 @@ export function Profile({ onAuth, onSettings }: { onAuth: () => void; onSettings
     <ScrollView style={{ backgroundColor: colors.ground }} contentContainerStyle={{ padding: 14, paddingBottom: 28 }}>
       <Txt style={st.h1} accessibilityRole="header">Profile</Txt>
 
+      <Txt style={st.section}>About you</Txt>
       <Card>
         <View style={st.id}>
           <View style={st.avatar}><Text style={st.avatarText}>{initial}</Text></View>
@@ -33,9 +34,7 @@ export function Profile({ onAuth, onSettings }: { onAuth: () => void; onSettings
             <Txt style={{ color: colors.muted }} numberOfLines={1}>{s.user ? s.user.email : 'Browsing without an account'}</Txt>
           </View>
         </View>
-        {s.user ? (
-          <PillButton label="Sign out" onPress={s.signOut} style={{ marginTop: 14, alignSelf: 'flex-start', minHeight: 44, paddingVertical: 8 }} textStyle={{ fontSize: 16 }} />
-        ) : (
+        {!s.user && (
           <>
             <View style={st.dots}>
               {Array.from({ length: GUEST_FREE_ANSWERS }).map((_, i) => (
@@ -46,8 +45,10 @@ export function Profile({ onAuth, onSettings }: { onAuth: () => void; onSettings
             <PillButton filled label="Create free account" onPress={onAuth} style={{ marginTop: 14 }} />
           </>
         )}
+        <Txt style={{ marginTop: 14 }}>{s.variety === 'mexico' ? '🇲🇽 Mexican' : '🇪🇸 Castilian'} Spanish · Level {s.level}</Txt>
       </Card>
 
+      <Txt style={st.section}>Your progress</Txt>
       <Card>
         <Txt style={st.h2}>Your level</Txt>
         <View style={st.track}>
@@ -64,7 +65,6 @@ export function Profile({ onAuth, onSettings }: { onAuth: () => void; onSettings
           })}
         </View>
         <Txt style={{ color: colors.muted, marginTop: 12 }}>
-          {s.variety === 'mexico' ? '🇲🇽 Mexican' : '🇪🇸 Castilian'} Spanish at {s.level}.{' '}
           {nudge ? `You're ready for ${nudge.next}!` : `Score 85%+ over 10 answers to be nudged to ${LEVELS[idx + 1] ?? 'the top'}.`}
         </Txt>
         <View style={st.statRow}>
@@ -89,7 +89,6 @@ export function Profile({ onAuth, onSettings }: { onAuth: () => void; onSettings
           </View>
         )}
         {nudge && <PillButton filled label={`Move up to ${nudge.next}`} onPress={() => s.setLevel(nudge.next)} style={{ marginTop: 14 }} />}
-        <PillButton label="Settings" icon="settings" onPress={onSettings} style={{ marginTop: 10 }} textStyle={{ fontSize: 16 }} />
       </Card>
 
       <Card>
@@ -125,6 +124,7 @@ const Stat = ({ label, value }: { label: string; value: string }) => (
 const st = StyleSheet.create({
   h1: { fontFamily: font.black, fontSize: 34, lineHeight: 38, letterSpacing: -0.8, marginBottom: 14, marginTop: 4, paddingHorizontal: 2 },
   h2: { fontFamily: font.black, fontSize: 21, lineHeight: 26, marginBottom: 12, letterSpacing: -0.2 },
+  section: { fontFamily: font.black, fontSize: 13, letterSpacing: 1, textTransform: 'uppercase', color: colors.muted, marginTop: 6, marginBottom: 8, paddingHorizontal: 4 },
   name: { fontFamily: font.black, fontSize: 22, lineHeight: 27 },
   id: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   avatar: { width: 54, height: 54, borderRadius: 27, backgroundColor: colors.sun, alignItems: 'center', justifyContent: 'center' },
