@@ -2,13 +2,13 @@
 name: Language Scroll
 description: A Spanish-learning feed where every kind of practice has its own colour.
 colors:
-  ink: "#15112E"
-  muted: "#5A5675"
+  ink: "#0F1536"
+  muted: "#5E6684"
   paper: "#FFFFFF"
-  ground: "#F2F0FA"
-  line: "#E2DFEF"
-  cobalt: "#2F4BFF"
-  cobalt-soft: "#E7EBFF"
+  ground: "#F3F5FB"
+  line: "#E3E7F3"
+  cobalt: "#1F4BFF"
+  cobalt-soft: "#E8EDFF"
   tomato: "#FF6A4D"
   sun: "#FFC933"
   mint: "#2ED3A5"
@@ -22,18 +22,17 @@ colors:
 typography:
   display:
     fontFamily: "Bricolage Grotesque, system-ui, sans-serif"
-    fontSize: "34px"
-    fontWeight: 800
-    lineHeight: 1.1
-    letterSpacing: "-0.03em"
+    fontSize: "14px"
+    fontWeight: 700
+    lineHeight: 1.4
   body:
-    fontFamily: "Bricolage Grotesque, system-ui, sans-serif"
-    fontSize: "16px"
-    fontWeight: 500
-    lineHeight: 1.45
+    fontFamily: "DM Sans, system-ui, sans-serif"
+    fontSize: "12px"
+    fontWeight: 400
+    lineHeight: 1.4
 rounded:
   chip: "12px"
-  tile: "18px"
+  tile: "14px"
   card: "24px"
   pill: "999px"
 ---
@@ -48,10 +47,10 @@ Instagram's feed structure (stories row, post header, full-bleed media, action r
 - Text on a field: ink, except white on cobalt, grape and ink (`onField`).
 
 ## Typography
-One family, Bricolage Grotesque, in 500/700/800. Display is 800 with tight tracking; body 16px at 500. Spanish phrases are always the largest, heaviest line in a row, with English beneath in muted.
+Sans-serif only, two roles. Headers (post names, questions, phrases, feedback titles) are Bricolage Grotesque 700 at 14px. Everything else (captions, translations, explanations, labels) is DM Sans 400 at 12px; buttons and answer options are DM Sans at 14px. Card text is never any other size, and hierarchy comes from weight and colour, not bold on everything. Spanish phrases sit in the 14px header style with English beneath at 12px in muted.
 
 ## Layout
-Phone-first, 480px column centered on the web over a lavender ground. Posts are full-bleed white blocks with hairline borders and a 20px lavender gutter between them. 44px minimum touch targets.
+Phone-first, 480px column centered on the web. A cobalt header holds only the variety flag and level pill (no logo or title). The stories row sits fixed under it while posts scroll. Posts are full-bleed white blocks with a 10px ground-coloured gutter between them. A post header carries avatar, handle, level tag and a bookmark that saves the post's phrases; there is no like button.
 
 ## Elevation & Depth
 Flat. Hairline borders define cards. Soft shadow only on stickers and speech bubbles, which sit on top of a field.
@@ -60,11 +59,13 @@ Flat. Hairline borders define cards. Soft shadow only on stickers and speech bub
 Rounded rectangles (18px) for answers, buttons and tiles; full circles for avatars, stories and stickers; 10-11px rounded squares for the logo mark, tilted -6 degrees.
 
 ## Components
-- **Answer option:** lettered key (A/B/C), 2px line border; selected cobalt, correct green, wrong red, others dim.
+- **Answer option:** full-width outlined row, 12px radius, 14px regular text; selected cobalt, correct green with a check, wrong red with a cross, others dim.
 - **Sticker:** emoji in a white disc, alternately rotated, standing in for illustration on the field.
-- **Audio bar:** ink play disc, waveform in line colour that turns cobalt while playing.
+- **Audio bar:** 40px ink play disc, waveform in line colour that turns cobalt while playing.
 - **Level track:** four steps A1 to B2, past steps cobalt with a check, current ink.
-- **Primary button:** cobalt fill, white text, 52px high.
+- **Primary button:** cobalt fill, white text, 44px high.
+- **Header pill:** white pill with the variety flag and a yellow level badge.
+- **Stories:** 54px circles with a pale-blue ring; the active topic gets a cobalt ring and soft fill.
 
 ## Do's and Don'ts
 - Do give a new post type its own field colour and avatar.

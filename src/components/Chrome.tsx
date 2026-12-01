@@ -2,30 +2,46 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, font } from '../theme';
 import { useStore } from '../state/store';
+import Svg, { Circle, Rect } from 'react-native-svg';
 import { Icon, IconName } from './Icon';
 
 export type Tab = 'feed' | 'saved' | 'profile';
 
-export function Header({ onOpenSettings, hidePill }: { onOpenSettings: () => void; hidePill?: boolean }) {
+function Flag({ variety }: { variety: 'mexico' | 'spain' }) {
+  return (
+    <Svg width={22} height={15} viewBox="0 0 24 16" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {variety === 'mexico' ? (
+        <>
+          <Rect width={8} height={16} fill="#006847" />
+          <Rect x={8} width={8} height={16} fill="#FFFFFF" />
+          <Rect x={16} width={8} height={16} fill="#CE1126" />
+          <Circle cx={12} cy={8} r={2.4} fill="#8C6D3F" />
+        </>
+      ) : (
+        <>
+          <Rect width={24} height={16} fill="#AA151B" />
+          <Rect y={4} width={24} height={8} fill="#F1BF00" />
+        </>
+      )}
+    </Svg>
+  );
+}
+
+/** Blue bar with only the feed settings pill: Spanish variety (flag) and level. */
+export function Header({ onOpenSettings }: { onOpenSettings: () => void }) {
   const { variety, level } = useStore();
   const place = variety === 'mexico' ? 'Mexico' : 'Spain';
   return (
     <View style={s.header}>
-      <View style={s.brand}>
-        <View style={s.mark}><Icon name="logo" size={20} color="#fff" filled stroke={1.5} /></View>
-        <Text style={s.title} accessibilityRole="header">Language Scroll</Text>
-      </View>
-      {!hidePill && (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Feed settings: ${place}, level ${level}`}
-          onPress={onOpenSettings}
-          style={({ pressed }) => [s.pill, pressed && { backgroundColor: colors.ground }]}
-        >
-          <Text style={s.pillText}>{place}</Text>
-          <View style={s.levelDot}><Text style={s.levelText}>{level}</Text></View>
-        </Pressable>
-      )}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Feed settings: ${place}, level ${level}`}
+        onPress={onOpenSettings}
+        style={({ pressed }) => [s.pill, pressed && { opacity: 0.85 }]}
+      >
+        <View style={s.flag}><Flag variety={variety} /></View>
+        <View style={s.levelDot}><Text style={s.levelText}>{level}</Text></View>
+      </Pressable>
     </View>
   );
 }
@@ -45,7 +61,7 @@ export function TabBar({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void
           <Pressable key={t} accessibilityRole="tab" accessibilityLabel={TABS[t].label} accessibilityState={{ selected: active }} onPress={() => onChange(t)} style={s.tab}>
             <View style={[s.indicator, active && { backgroundColor: colors.cobalt }]} />
             <Icon name={TABS[t].icon} size={25} color={active ? colors.cobalt : colors.muted} filled={active} />
-            <Text style={[s.label, active && { color: colors.cobalt, fontFamily: font.black }]}>{TABS[t].label}</Text>
+            <Text style={[s.label, active && { color: colors.cobalt }]}>{TABS[t].label}</Text>
           </Pressable>
         );
       })}
@@ -54,14 +70,11 @@ export function TabBar({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void
 }
 
 const s = StyleSheet.create({
-  header: { backgroundColor: colors.paper, paddingHorizontal: 16, paddingVertical: 8, minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: colors.line },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 9 },
-  mark: { width: 32, height: 32, borderRadius: 10, backgroundColor: colors.cobalt, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-6deg' }] },
-  title: { fontFamily: font.black, color: colors.ink, fontSize: 22, letterSpacing: -0.4 },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 2, borderColor: colors.ink, borderRadius: 999, paddingVertical: 3, paddingLeft: 12, paddingRight: 4, minHeight: 36 },
-  pillText: { color: colors.ink, fontFamily: font.bold, fontSize: 14 },
-  levelDot: { backgroundColor: colors.ink, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
-  levelText: { color: '#fff', fontFamily: font.black, fontSize: 13 },
+  header: { backgroundColor: colors.cobalt, paddingHorizontal: 14, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#fff', borderRadius: 999, paddingVertical: 4, paddingLeft: 10, paddingRight: 4, minHeight: 32 },
+  flag: { borderRadius: 3, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(0,0,0,0.18)' },
+  levelDot: { backgroundColor: colors.sun, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
+  levelText: { color: '#2A1E00', fontFamily: font.bold, fontSize: 12 },
   bar: { flexDirection: 'row', backgroundColor: colors.paper, borderTopWidth: 1, borderTopColor: colors.line, paddingBottom: 4 },
   tab: { flex: 1, alignItems: 'center', gap: 2, minHeight: 58, justifyContent: 'center' },
   indicator: { position: 'absolute', top: 0, width: 28, height: 3, borderBottomLeftRadius: 3, borderBottomRightRadius: 3, backgroundColor: 'transparent' },

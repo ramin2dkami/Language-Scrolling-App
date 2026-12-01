@@ -4,15 +4,15 @@
  * learner can tell a lesson from a game from a conversation before reading.
  */
 export const colors = {
-  ink: '#15112E',
-  muted: '#5A5675',
+  ink: '#0F1536',
+  muted: '#5E6684',
   paper: '#FFFFFF',
-  ground: '#F2F0FA',
-  line: '#E2DFEF',
+  ground: '#F3F5FB',
+  line: '#E3E7F3',
 
-  cobalt: '#2F4BFF',
-  cobaltDeep: '#1F34C9',
-  cobaltSoft: '#E7EBFF',
+  cobalt: '#1F4BFF',
+  cobaltDeep: '#1537C4',
+  cobaltSoft: '#E8EDFF',
 
   tomato: '#FF6A4D',
   sun: '#FFC933',
@@ -30,11 +30,18 @@ export const colors = {
 /** Text that sits on a field colour. */
 export const onField = (c: string) => (c === colors.cobalt || c === colors.grape || c === colors.ink ? '#FFFFFF' : colors.ink);
 
+/**
+ * Two roles. Headers use Bricolage Grotesque 700 (`black`); everything else is DM Sans,
+ * regular for body (`regular`) and medium for labels and buttons (`bold`).
+ */
 export const font = {
-  regular: 'BricolageGrotesque_500Medium',
-  bold: 'BricolageGrotesque_700Bold',
-  black: 'BricolageGrotesque_800ExtraBold',
+  regular: 'DMSans_400Regular',
+  bold: 'DMSans_500Medium',
+  black: 'BricolageGrotesque_700Bold',
 };
 
-export const radius = { card: 24, tile: 18, chip: 12, pill: 999 };
+/** Card text is only ever 14 (header) or 12 (body, captions, labels). */
+export const size = { head: 14, body: 12 };
+
+export const radius = { card: 24, tile: 14, chip: 12, pill: 999 };
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };

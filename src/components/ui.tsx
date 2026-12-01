@@ -6,7 +6,7 @@ import { Scene, Variety } from '../types';
 import { Icon, IconName } from './Icon';
 
 export function Txt({ style, ...p }: React.ComponentProps<typeof Text>) {
-  return <Text {...p} style={[{ fontFamily: font.regular, color: colors.ink, fontSize: 16, lineHeight: 23 }, style]} />;
+  return <Text {...p} style={[{ fontFamily: font.regular, color: colors.ink, fontSize: 14, lineHeight: 20 }, style]} />;
 }
 
 export function PillButton({
@@ -147,7 +147,7 @@ export function Back({ label }: { label: string }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 44, marginLeft: -4 }}>
       <Icon name="chevronLeft" size={22} color={colors.cobalt} stroke={2.5} />
-      <Text style={{ fontFamily: font.bold, fontSize: 16, color: colors.cobalt }}>{label}</Text>
+      <Text style={{ fontFamily: font.bold, fontSize: 14, color: colors.cobalt }}>{label}</Text>
     </View>
   );
 }
@@ -156,7 +156,7 @@ export function Back({ label }: { label: string }) {
 export function Chip({ label, tone = colors.cobaltSoft, color = colors.ink }: { label: string; tone?: string; color?: string }) {
   return (
     <View style={{ backgroundColor: tone, borderRadius: radius.pill, paddingVertical: 6, paddingHorizontal: 14 }}>
-      <Text style={{ fontFamily: font.bold, fontSize: 15, color }}>{label}</Text>
+      <Text style={{ fontFamily: font.bold, fontSize: 14, color }}>{label}</Text>
     </View>
   );
 }
@@ -164,12 +164,12 @@ export function Chip({ label, tone = colors.cobaltSoft, color = colors.ink }: { 
 export { onField };
 
 const s = StyleSheet.create({
-  btn: { minHeight: 52, borderWidth: 2, borderColor: colors.ink, borderRadius: radius.tile, paddingVertical: 12, paddingHorizontal: 22, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', backgroundColor: '#fff' },
-  btnText: { fontFamily: font.bold, fontSize: 17, lineHeight: 22 },
-  option: { minHeight: 56, borderWidth: 2, borderRadius: radius.tile, paddingVertical: 10, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', marginTop: 10 },
-  optionText: { fontFamily: font.bold, fontSize: 18, lineHeight: 23, flexShrink: 1, flex: 1 },
+  btn: { minHeight: 44, borderWidth: 1.5, borderColor: colors.ink, borderRadius: radius.tile, paddingVertical: 12, paddingHorizontal: 22, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', backgroundColor: '#fff' },
+  btnText: { fontFamily: font.bold, fontSize: 14, lineHeight: 20 },
+  option: { minHeight: 46, borderWidth: 1.5, borderRadius: radius.tile, paddingVertical: 10, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', marginTop: 8 },
+  optionText: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, flexShrink: 1, flex: 1 },
   key: { width: 30, height: 30, borderRadius: 10, backgroundColor: colors.ground, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
-  keyText: { fontFamily: font.black, fontSize: 15, color: colors.muted },
+  keyText: { fontFamily: font.black, fontSize: 12, color: colors.muted },
   scene: { borderRadius: radius.tile, overflow: 'hidden', justifyContent: 'flex-end', alignItems: 'center' },
   ringBig: { position: 'absolute', width: 220, height: 220, borderRadius: 110, borderWidth: 26, borderColor: 'rgba(255,255,255,0.22)', right: -70, top: -80 },
   dotSmall: { position: 'absolute', width: 70, height: 70, borderRadius: 35, backgroundColor: 'rgba(21,17,46,0.12)', left: -18, bottom: -18 },
@@ -177,10 +177,10 @@ const s = StyleSheet.create({
   chars: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingBottom: 14 },
   sticker: { backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', shadowColor: colors.ink, shadowOpacity: 0.18, shadowRadius: 6, shadowOffset: { width: 0, height: 3 } },
   bubble: { position: 'absolute', maxWidth: '60%', backgroundColor: '#fff', borderRadius: 18, paddingVertical: 8, paddingHorizontal: 13, shadowColor: colors.ink, shadowOpacity: 0.12, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
-  bubbleText: { fontFamily: font.bold, fontSize: 15, lineHeight: 19, color: colors.ink },
+  bubbleText: { fontFamily: font.bold, fontSize: 14, lineHeight: 19, color: colors.ink },
   audioRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 2 },
-  play: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  play: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   wave: { flexDirection: 'row', alignItems: 'center', gap: 3, height: 30 },
   iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  card: { backgroundColor: colors.paper, borderRadius: radius.card, padding: 16, marginBottom: 14, borderWidth: 1.5, borderColor: colors.line },
+  card: { backgroundColor: colors.paper, borderRadius: radius.card, padding: 16, marginBottom: 14, borderWidth: 1, borderColor: colors.line },
 });
